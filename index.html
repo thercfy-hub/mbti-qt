@@ -284,7 +284,6 @@
       .ig-post { flex: 0 0 96%; max-width: none; display: flex; flex-direction: column; }
       /* 관리자 피드 (v38) */
       .lobby-ui .qt-logo { pointer-events: auto; cursor: pointer; }
-      .admin-uid { font-size: 14px; font-weight: 700; word-break: break-all; background: var(--card-tint); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
       #view-admin input[type="password"], #view-admin input[type="url"] { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--card-tint); padding: 13px 14px; font-size: 16px; line-height: 1.5; }
       #view-admin input[type="password"]:focus, #view-admin input[type="url"]:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
       #view-admin input[type="file"] { font-size: 14px; margin-top: 4px; }
@@ -658,13 +657,6 @@
           </div>
 
           <div id="admin-panel" hidden>
-            <div class="card" style="margin-top:16px;">
-              <h2 class="section-title">내 관리자 정보</h2>
-              <p class="sub" style="font-size:14.5px;">현재 로그인한 Firebase UID</p>
-              <p class="admin-uid" id="admin-uid">로그인 안 됨</p>
-              <p class="sub" id="admin-auth-note" style="font-size:14px;">글을 올리려면 구글 로그인이 필요해요. 이 UID를 알려주면 글쓰기 규칙을 이 계정만 허용하도록 조일 수 있어요.</p>
-              <div class="btn-row" id="admin-auth-row"><button class="btn btn-primary" data-login="1" type="button">구글로 로그인</button></div>
-            </div>
             <div class="card" style="margin-top:16px;">
               <h2 class="section-title">새 글 올리기</h2>
               <label class="field-label" for="admin-text">글 내용</label>
@@ -3627,10 +3619,11 @@
          비밀루트: 헤더 로고(청매묵상 워드마크)를 3초 안에 5번 누르면 관리자 화면이 떠요.
          사진 업로드는 없어요. 글(text)만 Firestore feedPosts에 저장해요.
          솔직한 한계: 아래 비밀번호는 정적 파일 안에 그대로 들어 있어서, 파일을 읽으면
-         누구나 찾을 수 있어요. 진짜 글쓰기 잠금은 Firestore 규칙의 관리자 UID예요.
+         누구나 찾을 수 있어요. 글쓰기는 구글 로그인만으로 할 수 있어요 (규칙: 로그인한 사용자만 쓰기).
          비밀번호는 우연히 들어오는 것을 막는 문지기일 뿐이에요. */
       var ADMIN_PASSWORD = "zkfqls123";
       var adminUnlocked = false;
+      var adminPostTexts = {};
       function renderAdmin() {
         if (currentView !== "admin") return;
         var pwBox = $("admin-pw-box");
@@ -3639,20 +3632,13 @@
         pwBox.hidden = adminUnlocked;
         panel.hidden = !adminUnlocked;
         if (!adminUnlocked) return;
-        var uidEl = $("admin-uid");
-        var noteEl = $("admin-auth-note");
-        var authRow = $("admin-auth-row");
         var upBtn = $("btn-admin-upload");
+        var statusEl = $("admin-upload-status");
         if (FBUser) {
-          if (uidEl) uidEl.textContent = FBUser.uid;
-          if (noteEl) noteEl.hidden = true;
-          if (authRow) authRow.hidden = true;
           if (upBtn) upBtn.disabled = false;
         } else {
-          if (uidEl) uidEl.textContent = "로그인 안 됨";
-          if (noteEl) noteEl.hidden = false;
-          if (authRow) authRow.hidden = false;
           if (upBtn) upBtn.disabled = true;
+          if (statusEl) statusEl.textContent = "글을 올리려면 먼저 로비에서 구글 로그인을 해 주세요.";
         }
         loadAdminPosts();
       }
@@ -3676,14 +3662,18 @@
         list.innerHTML = '<p class="sub">불러오는 중이에요…</p>';
         f.db.collection("feedPosts").orderBy("createdAt", "desc").limit(50).get().then(function (snap) {
           if (snap.empty) { list.innerHTML = '<p class="sub">아직 올린 글이 없어요.</p>'; return; }
+          adminPostTexts = {};
           list.innerHTML = snap.docs.map(function (doc) {
             var data = doc.data() || {};
             var text = String(data.text || "").trim() || "(빈 글)";
+            adminPostTexts[doc.id] = text;
             var dateStr = "";
             try { dateStr = fullDateLabel(new Date(tsToMs(data.createdAt))); } catch (e) { dateStr = ""; }
             return '<div class="admin-post"><div class="admin-post-body"><p class="admin-post-cap">' + esc(text) + '</p>'
               + '<p class="admin-post-date">' + esc(dateStr) + '</p>'
-              + '<button type="button" class="btn btn-ghost" data-delete-id="' + esc(doc.id) + '">삭제</button></div></div>';
+              + '<div class="btn-row" style="margin-top:0;">'
+              + '<button type="button" class="btn btn-ghost" data-edit-id="' + esc(doc.id) + '">수정</button>'
+              + '<button type="button" class="btn btn-ghost" data-delete-id="' + esc(doc.id) + '">삭제</button></div></div></div>';
           }).join("");
         }).catch(function () {
           list.innerHTML = '<p class="sub">글 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>';
@@ -3712,12 +3702,46 @@
           loadAdminPosts();
         }).catch(function (e) {
           if (e && e.code === "permission-denied") {
-            setStatus("글쓰기 권한이 없어요. 관리자 UID 규칙을 확인해 주세요.");
+            setStatus("글쓰기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
           } else {
             setStatus("올리기에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
           }
           toast("올리기에 실패했어요.");
         }).then(function () { btn.disabled = false; });
+      }
+      function startEditPost(id) {
+        var list = $("admin-post-list");
+        if (!list) return;
+        var item = list.querySelector('[data-edit-id="' + id + '"]');
+        if (!item) return;
+        var body = item.closest(".admin-post-body");
+        if (!body) return;
+        var text = adminPostTexts[id] || "";
+        body.innerHTML = '<label class="field-label" for="admin-edit-text">글 수정</label>'
+          + '<textarea id="admin-edit-text" rows="4">' + esc(text) + '</textarea>'
+          + '<div class="btn-row" style="margin-top:10px;">'
+          + '<button type="button" class="btn btn-primary" data-save-id="' + esc(id) + '">저장</button>'
+          + '<button type="button" class="btn btn-ghost" data-cancel-edit="1">취소</button></div>';
+        var ta = $("admin-edit-text");
+        if (ta) ta.focus();
+      }
+      function saveEditPost(id) {
+        var ta = $("admin-edit-text");
+        var text = ta ? ta.value.trim() : "";
+        if (!text) { toast("글을 먼저 적어 주세요."); return; }
+        var f = fb();
+        if (!f) { toast("연결을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+        f.db.collection("feedPosts").doc(id).update({ text: text, updatedAt: serverTs() }).then(function () {
+          igFeedCache = null;
+          toast("수정했어요.");
+          loadAdminPosts();
+        }).catch(function (e) {
+          if (e && e.code === "permission-denied") {
+            toast("글쓰기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
+          } else {
+            toast("수정에 실패했어요. 다시 시도해 주세요.");
+          }
+        });
       }
       function deleteAdminPost(id) {
         if (!id) return;
@@ -3762,11 +3786,16 @@
       $("btn-admin-pw").addEventListener("click", checkAdminPassword);
       $("admin-pw").addEventListener("keydown", function (ev) { if (ev.key === "Enter") checkAdminPassword(); });
       $("btn-admin-upload").addEventListener("click", onAdminTextPost);
-      wireLoginButtons($("view-admin"));
       var adminListEl = $("admin-post-list");
       if (adminListEl) adminListEl.addEventListener("click", function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest("[data-delete-id]") : null;
-        if (b) deleteAdminPost(b.getAttribute("data-delete-id"));
+        var eb = ev.target && ev.target.closest ? ev.target.closest("[data-edit-id]") : null;
+        if (eb) { startEditPost(eb.getAttribute("data-edit-id")); return; }
+        var sb = ev.target && ev.target.closest ? ev.target.closest("[data-save-id]") : null;
+        if (sb) { saveEditPost(sb.getAttribute("data-save-id")); return; }
+        var cb = ev.target && ev.target.closest ? ev.target.closest("[data-cancel-edit]") : null;
+        if (cb) { loadAdminPosts(); return; }
+        var db = ev.target && ev.target.closest ? ev.target.closest("[data-delete-id]") : null;
+        if (db) deleteAdminPost(db.getAttribute("data-delete-id"));
       });
       $("btn-go-community").addEventListener("click", function () { show("community"); });
       $("btn-go-records").addEventListener("click", function () { show("records"); });
