@@ -224,8 +224,8 @@
       }
       .lobby-nav > :first-child { border-left: 0; }
       .lobby-nav button:active, .lobby-nav a:active { background: var(--accent-soft); }
-      /* 인스타그램 소식 카드 (v36): 로비 탭 레이어(z-index 1)보다 위에 둬서 링크가 눌려요.
-         로비는 100dvh 고정 + overflow hidden이라 임베드 영역은 내부 스크롤로 높이를 묶어요. */
+      /* 인스타그램 소식 카드 (v36, 캐러셀 v37): 로비 탭 레이어(z-index 1)보다 위에 둬서 링크가 눌려요.
+         로비는 100dvh 고정 + overflow hidden이라 캐러셀 높이를 200px 안팎으로 묶어요. */
       .lobby-nav { flex-shrink: 0; }
       .ig-card {
         position: relative; z-index: 3; flex-shrink: 0;
@@ -237,9 +237,19 @@
       .ig-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
       .ig-card-title { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0; }
       .ig-card-sub { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-      /* 임베드 영역은 카드 좌우 끝까지 넓혀서(390px 화면에서 iframe 약 354px) 인스타그램 최소 너비 326px을 넘겨요. */
-      .ig-embed { margin: 10px -16px 0; max-height: 200px; overflow-y: auto; border-radius: 12px; }
-      .ig-embed .instagram-media { min-width: 0 !important; max-width: 100% !important; }
+      /* 캐러셀(v37): 가로 스크롤 스냅으로 옆으로 넘겨 봐요. 카드 높이는 200px 안팎으로 묶어요. */
+      .ig-carousel { display: flex; gap: 10px; margin: 10px -16px 0; padding: 2px 16px 8px;
+        overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch; scrollbar-width: thin; touch-action: pan-x; }
+      .ig-post { flex: 0 0 78%; max-width: 260px; scroll-snap-align: start;
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        background: var(--card); text-decoration: none; display: block; }
+      .ig-post img { display: block; width: 100%; height: 140px; object-fit: cover; background: var(--line);
+        -webkit-user-drag: none; user-select: none; }
+      .ig-post-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding: 8px 10px 10px; }
+      .ig-post-empty { display: flex; align-items: center; min-height: 140px; }
+      .ig-hint { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 8px 0 0; }
       .ig-fallback {
         display: block; margin-top: 10px; font-size: 14px; font-weight: 800;
         color: var(--accent-ink); text-decoration: none;
@@ -552,7 +562,6 @@
       .auth-note { font-size: 12.5px; color: var(--muted); font-weight: 600; }
       .auth-hint { flex-basis: 100%; font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 2px 0 0; line-height: 1.5; }
     </style>
-    <script async src="//www.instagram.com/embed.js"></script>
   </head>
   <body>
     <div class="app">
@@ -578,9 +587,8 @@
                 <p class="ig-card-title">인스타그램 소식</p>
                 <span class="ig-card-sub">@Reformed._</span>
               </div>
-              <div class="ig-embed">
-                <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/Reformed._/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);"><div style="padding:16px;"><a href="https://www.instagram.com/Reformed._/" style="background:#FFFFFF; line-height:0; padding:0 0; text-align:center; text-decoration:none; width:100%;" target="_blank" rel="noopener noreferrer">Reformed._ 인스타그램에서 보기</a></div></blockquote>
-              </div>
+              <div class="ig-carousel" id="ig-carousel" aria-label="인스타그램 최신 글"></div>
+              <p class="ig-hint">옆으로 넘겨보세요</p>
               <a class="ig-fallback" href="https://www.instagram.com/Reformed._/" target="_blank" rel="noopener noreferrer">인스타그램에서 보기 ↗</a>
             </div>
             <nav class="lobby-nav" aria-label="주요 메뉴">
@@ -2249,13 +2257,49 @@
       var currentCommunityId = null;
       var openCommentsId = null;
 
+      /* ================= 인스타그램 최신 글 (v37) =================
+         instagram-feed.json은 GitHub Actions가 6시간마다 API로 채워요.
+         글(caption)은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요. */
+      var igFeedCache = null;
+      var igFeedLoading = false;
+      function loadInstagramFeed() {
+        if (igFeedCache) { renderInstagramFeed(igFeedCache); return; }
+        if (igFeedLoading) return;
+        var box = $("ig-carousel");
+        if (!box) return;
+        if (typeof fetch !== "function") { renderInstagramFeed(null); return; }
+        igFeedLoading = true;
+        fetch("instagram-feed.json", { cache: "no-cache" })
+          .then(function (r) { if (!r.ok) throw new Error("instagram-feed not available"); return r.json(); })
+          .then(function (data) { igFeedLoading = false; igFeedCache = data; renderInstagramFeed(data); })
+          .catch(function () { igFeedLoading = false; renderInstagramFeed(null); });
+      }
+      function renderInstagramFeed(data) {
+        var box = $("ig-carousel");
+        if (!box) return;
+        var posts = (data && Array.isArray(data.posts)) ? data.posts.filter(function (p) {
+          return p && p.image_url && p.permalink;
+        }) : [];
+        if (!posts.length) {
+          box.innerHTML = '<a class="ig-post ig-post-empty" href="https://www.instagram.com/Reformed._/" target="_blank" rel="noopener noreferrer">'
+            + '<span class="ig-post-cap">인스타그램에서 최신 소식을 확인해 보세요.</span></a>';
+          return;
+        }
+        box.innerHTML = posts.slice(0, 12).map(function (p) {
+          var cap = String(p.caption || "").split("\n")[0].trim() || "인스타그램 게시물";
+          return '<a class="ig-post" href="' + esc(p.permalink) + '" target="_blank" rel="noopener noreferrer">'
+            + '<img src="' + esc(p.image_url) + '" alt="' + esc(cap) + '" loading="lazy" draggable="false">'
+            + '<p class="ig-post-cap">' + esc(cap) + '</p></a>';
+        }).join("");
+      }
+
       /* ================= 홈 ================= */
       function renderHome() {
         $("home-date").textContent = fullDateLabel(new Date());
         applyTodayPassageToHome();
         renderAuthUI();
-        /* 인스타그램 임베드(v36): 로비로 돌아올 때마다 다시 그려요. embed.js가 아직 안 왔으면 아무것도 안 해요. */
-        if (window.instgrm && window.instgrm.Embeds) { try { window.instgrm.Embeds.process(); } catch (e) {} }
+        /* 인스타그램 최신 글(v37): 앱 로드 시 한 번만 가져와요. 실패해도 앱은 그대로 돌아가요. */
+        loadInstagramFeed();
       }
 
       /* ================= 나만의 말씀숲 =================
