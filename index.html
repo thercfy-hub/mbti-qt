@@ -245,7 +245,7 @@
          따뜻한 크림 바탕 + 가로·세로 가는 실(린넨 결) + 위쪽 부드러운 빛. 대비는 낮게 해서
          카드 위 글씨가 잘 보여요. 헤더·하단 메뉴는 건드리지 않아요(흰색 그대로). */
       .ig-carousel { display: flex; gap: 0; margin: 12px -18px 0; padding: 18px 0;
-        flex: 1 1 auto; min-height: 0; align-items: stretch;
+        flex: 1 1 auto; min-height: 0; align-items: center; /* (v45) 카드 세로 조절(min-height)이 먹히게 가운데 정렬 */
         overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x;
         border-top: 1px solid var(--line);
@@ -784,12 +784,19 @@
                 <button type="button" data-cardstyle="memo">메모지</button>
                 <button type="button" data-cardstyle="polaroid" class="on">폴라로이드</button>
               </div>
-              <label class="field-label" style="margin-top:14px;">카드 크기 — 밀어서 줄이고 늘리기</label>
+              <label class="field-label" style="margin-top:14px;">카드 가로 — 밀어서 줄이고 늘리기</label>
               <div class="admin-slider-row">
                 <span aria-hidden="true">−</span>
                 <input type="range" id="admin-size-range" min="60" max="130" value="100">
                 <span aria-hidden="true">＋</span>
                 <span class="admin-slider-val" id="admin-size-val">100%</span>
+              </div>
+              <label class="field-label" style="margin-top:14px;">카드 세로 — 밀어서 줄이고 늘리기</label>
+              <div class="admin-slider-row">
+                <span aria-hidden="true">−</span>
+                <input type="range" id="admin-height-range" min="60" max="130" value="100">
+                <span aria-hidden="true">＋</span>
+                <span class="admin-slider-val" id="admin-height-val">100%</span>
               </div>
               <label class="field-label" style="margin-top:14px;">미리보기</label>
               <div class="admin-preview"><div class="admin-mini-card card-polaroid align-center" id="admin-mini-card">글을 적으면 여기에 미리 보여요.</div></div>
@@ -1055,7 +1062,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
     <script>
       window.FB = null;
       window.FBReady = (function () {
@@ -1065,7 +1071,6 @@
             apiKey: "AIzaSyD56JlyCoDYOhfIC7tLuU1wxlhFS2e7Djk",
             authDomain: "cheongmae.firebaseapp.com",
             projectId: "cheongmae",
-            storageBucket: "cheongmae.firebasestorage.app",
             messagingSenderId: "797562007046",
             appId: "1:797562007046:web:ec5f33af6363996e5edd87"
           };
@@ -1077,7 +1082,6 @@
             app: fbApp,
             auth: firebase.auth(),
             db: firebase.firestore(),
-            storage: (firebase.storage ? firebase.storage() : null),
             firebase: firebase,
             provider: new firebase.auth.GoogleAuthProvider()
           };
@@ -2465,7 +2469,7 @@
 
       /* ================= 오늘의 묵상 (v39) =================
          관리자가 직접 올린 글(text)을 Firestore feedPosts에서 읽어요.
-         (v44) 글마다 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기가 있어요.
+         (v44·v45) 글마다 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기·카드 높이가 있어요.
          사진이 있는 글은 그 사진이 로비 배경이 되고, 없으면 v43 따뜻한 질감 배경이에요.
          글은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요.
          (v43) 긴 글은 여러 장으로 나눠서 보여줘요. splitFeedText() 참고. */
@@ -2478,19 +2482,25 @@
         if (len <= 140) return "feed-text-md";
         return "feed-text-sm";
       }
-      /* 글별 설정 (v44): feedPosts 문서에 photoUrl/align/fontSize/cardStyle/cardSize/font가
-         들어 있어요. 없는 옛날 글은 기본값(사진 없음·가운데·보통·폴라로이드·100%·주아)으로 보여요. */
+      /* 글별 설정 (v44·v45): feedPosts 문서에 photoUrl/align/fontSize/cardStyle/cardSize/cardHeight/font이
+         들어 있어요. 없는 옛날 글은 기본값(사진 없음·가운데·보통·폴라로이드·가로 100%·세로 100%·주아)으로 보여요.
+         (v45) 사진은 base64 데이터 URL로 문서에 직접 들어 있어요(data:로 시작). 옛날 Storage
+         https:// 주소 글도 그대로 배경으로 써요. */
       function feedPostSettings(p) {
         p = p || {};
         var cardSize = parseInt(p.cardSize, 10);
         if (isNaN(cardSize)) cardSize = 100;
         cardSize = Math.max(60, Math.min(130, cardSize));
+        var cardHeight = parseInt(p.cardHeight, 10);
+        if (isNaN(cardHeight)) cardHeight = 100;
+        cardHeight = Math.max(60, Math.min(130, cardHeight));
         return {
           photoUrl: String(p.photoUrl || ""),
           align: p.align === "left" ? "left" : "center",
           fontSize: (p.fontSize === "small" || p.fontSize === "large") ? p.fontSize : "medium",
           cardStyle: p.cardStyle === "memo" ? "memo" : "polaroid",
           cardSize: cardSize,
+          cardHeight: cardHeight,
           font: (p.font === "gowun" || p.font === "myeongjo" || p.font === "gaegu") ? p.font : "jua"
         };
       }
@@ -2515,7 +2525,7 @@
         var a = s.align === "left" ? "왼쪽 정렬" : "가운데 정렬";
         var fs = s.fontSize === "small" ? "작게" : (s.fontSize === "large" ? "크게" : "보통");
         var cs = s.cardStyle === "memo" ? "메모지" : "폴라로이드";
-        return a + " · " + fs + " · " + cs + " · " + s.cardSize + "% · " + feedFontLabel(s.font);
+        return a + " · " + fs + " · " + cs + " · " + s.cardSize + "%×" + s.cardHeight + "% · " + feedFontLabel(s.font);
       }
       /* 긴 글 페이지 나누기 (v43): 한 장에 약 120자 내외, 문장 단위로 나눠요.
          마침표·물음표·느낌표·말줄임표 뒤나 문단 경계에서 나누고, 단어 중간에서는 자르지 않아요.
@@ -2642,8 +2652,9 @@
           var s = feedPostSettings(p);
           var chunks = splitFeedText(text);
           var w = Math.round(272 * s.cardSize / 100);
+          var h = Math.round(380 * s.cardHeight / 100);
           chunks.forEach(function (chunk, i) {
-            cards.push('<div class="ig-post feed-text-card card-' + s.cardStyle + ' align-' + s.align + '" data-photo="' + esc(s.photoUrl) + '" style="flex-basis:' + w + 'px;max-width:calc(100% - 48px)"><p class="feed-text ' + feedFontSizeClass(s.fontSize) + ' ' + feedFontClass(s.font) + '">' + esc(chunk) + '</p>'
+            cards.push('<div class="ig-post feed-text-card card-' + s.cardStyle + ' align-' + s.align + '" data-photo="' + esc(s.photoUrl) + '" style="flex-basis:' + w + 'px;max-width:calc(100% - 48px);min-height:' + h + 'px"><p class="feed-text ' + feedFontSizeClass(s.fontSize) + ' ' + feedFontClass(s.font) + '">' + esc(chunk) + '</p>'
               + (date ? '<p class="feed-date">' + esc(date) + '</p>' : '')
               + (chunks.length > 1 ? '<p class="feed-page">' + (i + 1) + '/' + chunks.length + '</p>' : '') + '</div>');
           });
@@ -3933,9 +3944,9 @@
 
       /* ================= 관리자 피드 (v44: 글 + 사진·설정) =================
          비밀루트: 헤더 로고(청매묵상 워드마크)를 3초 안에 5번 누르면 관리자 화면이 떠요.
-         글(text)과 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기를
-         Firestore feedPosts에 저장해요. 사진은 Firebase Storage feedPhotos/{문서id}.jpg에
-         올려요(규칙: 읽기는 모두, 쓰기는 로그인한 사용자만 — storage.rules 참고).
+         글(text)과 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기·카드 높이를
+         Firestore feedPosts에 저장해요. 사진은 작게 줄여서 base64로 글과 함께
+         문서에 직접 저장해요(무료 요금제라 Firebase Storage를 안 써요).
          솔직한 한계: 아래 비밀번호는 정적 파일 안에 그대로 들어 있어서, 파일을 읽으면
          누구나 찾을 수 있어요. 글쓰기는 구글 로그인만으로 할 수 있어요.
          비밀번호는 우연히 들어오는 것을 막는 문지기일 뿐이에요. */
@@ -3943,8 +3954,8 @@
       var adminUnlocked = false;
       var adminPostTexts = {};
       var adminPostData = {};
-      var adminPhotoFile = null;
-      var editPhotoFile = null;
+      var adminPhotoDataUrl = null;
+      var editPhotoDataUrl = null;
       var editPhotoRemoved = false;
       var editPhotoUrl = "";
       function renderAdmin() {
@@ -3993,7 +4004,7 @@
             var text = String(data.text || "").trim() || "(빈 글)";
             adminPostTexts[doc.id] = text;
             var s = feedPostSettings(data);
-            adminPostData[doc.id] = { text: String(data.text || "").trim(), photoUrl: s.photoUrl, align: s.align, fontSize: s.fontSize, cardStyle: s.cardStyle, cardSize: s.cardSize, font: s.font };
+            adminPostData[doc.id] = { text: String(data.text || "").trim(), photoUrl: s.photoUrl, align: s.align, fontSize: s.fontSize, cardStyle: s.cardStyle, cardSize: s.cardSize, cardHeight: s.cardHeight, font: s.font };
             var dateStr = "";
             try { dateStr = fullDateLabel(new Date(tsToMs(data.createdAt))); } catch (e) { dateStr = ""; }
             var meta = dateStr ? dateStr + " · " + feedSettingsSummary(s) : feedSettingsSummary(s);
@@ -4023,34 +4034,41 @@
         }
         return true;
       }
-      /* 사진 줄이기 (v44): 가로 최대 1200px, 비율 유지, JPEG 품질 0.8.
-         줄이기에 실패하면 원본 파일 그대로 써요. */
-      function resizePhotoFile(file) {
+      /* 사진 줄여서 base64로 만들기 (v45): 무료 요금제라 Storage를 안 써요.
+         사진을 가로 최대 1000px, JPEG 품질 0.75로 줄여서 data URL로 만들어요.
+         Firestore 문서는 1MB 제한이라 data URL이 700KB를 넘으면
+         가로 최대 800px·품질 0.65로 한 번 더 줄여요. 그래도 넘으면 null이에요. */
+      var PHOTO_DATA_MAX = 700 * 1024;
+      function photoToDataURL(file) {
         return new Promise(function (resolve) {
           var url = "";
-          try { url = URL.createObjectURL(file); } catch (e) { resolve(file); return; }
+          try { url = URL.createObjectURL(file); } catch (e) { resolve(null); return; }
           var img = new Image();
+          function draw(maxW, q) {
+            var w = img.naturalWidth, h = img.naturalHeight;
+            var nw = w, nh = h;
+            if (w > maxW) { nw = maxW; nh = Math.round(h * maxW / w); }
+            var cv = document.createElement("canvas");
+            cv.width = nw; cv.height = nh;
+            cv.getContext("2d").drawImage(img, 0, 0, nw, nh);
+            return cv.toDataURL("image/jpeg", q);
+          }
           img.onload = function () {
             try {
-              var w = img.naturalWidth, h = img.naturalHeight;
-              if (!w || w <= 1200) { URL.revokeObjectURL(url); resolve(file); return; }
-              var nh = Math.round(h * 1200 / w);
-              var cv = document.createElement("canvas");
-              cv.width = 1200; cv.height = nh;
-              cv.getContext("2d").drawImage(img, 0, 0, 1200, nh);
+              var dataUrl = draw(1000, 0.75);
+              if (dataUrl.length > PHOTO_DATA_MAX) dataUrl = draw(800, 0.65);
               URL.revokeObjectURL(url);
-              if (cv.toBlob) cv.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", 0.8);
-              else resolve(file);
-            } catch (e) { URL.revokeObjectURL(url); resolve(file); }
+              resolve(dataUrl.length > PHOTO_DATA_MAX ? null : dataUrl);
+            } catch (e) { URL.revokeObjectURL(url); resolve(null); }
           };
-          img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+          img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
           img.src = url;
         });
       }
-      function showPhotoPreview(imgEl, blob) {
+      function showPhotoPreview(imgEl, dataUrl) {
         if (!imgEl) return;
         try {
-          imgEl.src = URL.createObjectURL(blob);
+          imgEl.src = dataUrl;
           imgEl.hidden = false;
         } catch (e) {}
       }
@@ -4076,24 +4094,32 @@
         var range = $("admin-size-range");
         var cardSize = range ? parseInt(range.value, 10) : 100;
         if (isNaN(cardSize)) cardSize = 100;
+        var hRange = $("admin-height-range");
+        var cardHeight = hRange ? parseInt(hRange.value, 10) : 100;
+        if (isNaN(cardHeight)) cardHeight = 100;
         return {
           align: segValue("admin-align-seg", "data-align", "center"),
           fontSize: segValue("admin-size-seg", "data-fontsize", "medium"),
           cardStyle: segValue("admin-style-seg", "data-cardstyle", "polaroid"),
           font: segValue("admin-font-seg", "data-font", "jua"),
-          cardSize: Math.max(60, Math.min(130, cardSize))
+          cardSize: Math.max(60, Math.min(130, cardSize)),
+          cardHeight: Math.max(60, Math.min(130, cardHeight))
         };
       }
       function adminEditSettings() {
         var range = $("admin-edit-size-range");
         var cardSize = range ? parseInt(range.value, 10) : 100;
         if (isNaN(cardSize)) cardSize = 100;
+        var hRange = $("admin-edit-height-range");
+        var cardHeight = hRange ? parseInt(hRange.value, 10) : 100;
+        if (isNaN(cardHeight)) cardHeight = 100;
         return {
           align: segValue("admin-edit-align-seg", "data-align", "center"),
           fontSize: segValue("admin-edit-size-seg", "data-fontsize", "medium"),
           cardStyle: segValue("admin-edit-style-seg", "data-cardstyle", "polaroid"),
           font: segValue("admin-edit-font-seg", "data-font", "jua"),
-          cardSize: Math.max(60, Math.min(130, cardSize))
+          cardSize: Math.max(60, Math.min(130, cardSize)),
+          cardHeight: Math.max(60, Math.min(130, cardHeight))
         };
       }
       function setSegValue(segId, attr, value) {
@@ -4107,7 +4133,7 @@
       function resetAdminForm() {
         var ta = $("admin-text");
         if (ta) ta.value = "";
-        adminPhotoFile = null;
+        adminPhotoDataUrl = null;
         var input = $("admin-photo-input");
         if (input) input.value = "";
         var pv = $("admin-photo-preview");
@@ -4122,6 +4148,10 @@
         if (range) range.value = "100";
         var val = $("admin-size-val");
         if (val) val.textContent = "100%";
+        var hRange = $("admin-height-range");
+        if (hRange) hRange.value = "100";
+        var hVal = $("admin-height-val");
+        if (hVal) hVal.textContent = "100%";
         updateAdminPreview();
       }
       function updateAdminPreview() {
@@ -4132,6 +4162,7 @@
         var show = text ? text.slice(0, 80) : "글을 적으면 여기에 미리 보여요.";
         card.className = "admin-mini-card card-" + s.cardStyle + " align-" + s.align + " " + feedFontClass(s.font);
         card.style.width = Math.round(200 * s.cardSize / 100) + "px";
+        card.style.minHeight = Math.round(160 * s.cardHeight / 100) + "px";
         card.style.fontSize = s.fontSize === "small" ? "13px" : (s.fontSize === "large" ? "17px" : "15px");
         card.innerHTML = esc(show) + "<small>" + esc(fullDateLabel(new Date())) + " · 1/1</small>";
       }
@@ -4147,8 +4178,8 @@
         var btn = $("btn-admin-upload");
         btn.disabled = true;
         setStatus("올리는 중이에요…");
-        /* (v44) 빈 문서 참조를 먼저 만들어 id를 받아요. 사진은 그 id로
-           Storage feedPhotos/{id}.jpg에 올린 뒤, URL을 받아 문서에 저장해요. */
+        /* (v45) 사진은 base64로 글과 함께 문서에 직접 저장해요(Storage 안 써요).
+           사진이 없으면 photoUrl은 빈 값이에요. */
         var docRef = f.db.collection("feedPosts").doc();
         function saveDoc(photoUrl) {
           docRef.set({
@@ -4158,6 +4189,7 @@
             fontSize: s.fontSize,
             cardStyle: s.cardStyle,
             cardSize: s.cardSize,
+            cardHeight: s.cardHeight,
             font: s.font,
             createdAt: serverTs(),
             authorUid: FBUser.uid
@@ -4176,28 +4208,7 @@
             toast("올리기에 실패했어요.");
           }).then(function () { btn.disabled = false; });
         }
-        if (adminPhotoFile) {
-          if (!f.storage) {
-            setStatus("사진 저장을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
-            btn.disabled = false;
-            return;
-          }
-          f.storage.ref("feedPhotos/" + docRef.id + ".jpg").put(adminPhotoFile).then(function (snap) {
-            return snap.ref.getDownloadURL();
-          }).then(function (url) {
-            saveDoc(url);
-          }).catch(function (e) {
-            if (e && e.code === "storage/unauthorized") {
-              setStatus("사진 올리기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
-            } else {
-              setStatus("사진 올리기에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
-            }
-            toast("사진 올리기에 실패했어요.");
-            btn.disabled = false;
-          });
-        } else {
-          saveDoc("");
-        }
+        saveDoc(adminPhotoDataUrl || "");
       }
       function startEditPost(id) {
         var list = $("admin-post-list");
@@ -4209,7 +4220,7 @@
         var d = adminPostData[id] || {};
         var text = d.text || adminPostTexts[id] || "";
         var s = feedPostSettings(d);
-        editPhotoFile = null;
+        editPhotoDataUrl = null;
         editPhotoRemoved = false;
         editPhotoUrl = s.photoUrl;
         body.innerHTML = '<label class="field-label">배경 사진</label>'
@@ -4240,10 +4251,14 @@
           + '<div class="seg" id="admin-edit-style-seg">'
           + '<button type="button" data-cardstyle="memo"' + (s.cardStyle === "memo" ? ' class="on"' : '') + '>메모지</button>'
           + '<button type="button" data-cardstyle="polaroid"' + (s.cardStyle === "polaroid" ? ' class="on"' : '') + '>폴라로이드</button></div>'
-          + '<label class="field-label" style="margin-top:14px;">카드 크기 — 밀어서 줄이고 늘리기</label>'
+          + '<label class="field-label" style="margin-top:14px;">카드 가로 — 밀어서 줄이고 늘리기</label>'
           + '<div class="admin-slider-row"><span aria-hidden="true">−</span>'
           + '<input type="range" id="admin-edit-size-range" min="60" max="130" value="' + s.cardSize + '">'
           + '<span aria-hidden="true">＋</span><span class="admin-slider-val" id="admin-edit-size-val">' + s.cardSize + '%</span></div>'
+          + '<label class="field-label" style="margin-top:14px;">카드 세로 — 밀어서 줄이고 늘리기</label>'
+          + '<div class="admin-slider-row"><span aria-hidden="true">−</span>'
+          + '<input type="range" id="admin-edit-height-range" min="60" max="130" value="' + s.cardHeight + '">'
+          + '<span aria-hidden="true">＋</span><span class="admin-slider-val" id="admin-edit-height-val">' + s.cardHeight + '%</span></div>'
           + '<div class="btn-row" style="margin-top:10px;">'
           + '<button type="button" class="btn btn-primary" data-save-id="' + esc(id) + '">저장</button>'
           + '<button type="button" class="btn btn-ghost" data-cancel-edit="1">취소</button></div>';
@@ -4254,6 +4269,9 @@
         var range = $("admin-edit-size-range");
         var val = $("admin-edit-size-val");
         if (range) range.addEventListener("input", function () { if (val) val.textContent = range.value + "%"; });
+        var hRange = $("admin-edit-height-range");
+        var hVal = $("admin-edit-height-val");
+        if (hRange) hRange.addEventListener("input", function () { if (hVal) hVal.textContent = hRange.value + "%"; });
         var photoBtn = $("btn-admin-edit-photo");
         if (photoBtn) photoBtn.addEventListener("click", function () { var inp = $("admin-edit-photo-input"); if (inp) inp.click(); });
         var photoInput = $("admin-edit-photo-input");
@@ -4262,16 +4280,21 @@
           if (!file) return;
           if (!pickPhotoFile(file, ev.target)) return;
           editPhotoRemoved = false;
-          resizePhotoFile(file).then(function (blob) {
-            editPhotoFile = blob;
-            showPhotoPreview($("admin-edit-photo-preview"), blob);
+          photoToDataURL(file).then(function (dataUrl) {
+            if (!dataUrl) {
+              toast("사진이 너무 커요. 더 작은 사진을 골라주세요.");
+              ev.target.value = "";
+              return;
+            }
+            editPhotoDataUrl = dataUrl;
+            showPhotoPreview($("admin-edit-photo-preview"), dataUrl);
             var rm = $("btn-admin-edit-photo-remove");
             if (rm) rm.hidden = false;
           });
         });
         var rmBtn = $("btn-admin-edit-photo-remove");
         if (rmBtn) rmBtn.addEventListener("click", function () {
-          editPhotoFile = null;
+          editPhotoDataUrl = null;
           editPhotoRemoved = true;
           if (photoInput) photoInput.value = "";
           var pv = $("admin-edit-photo-preview");
@@ -4289,7 +4312,7 @@
         if (!f) { toast("연결을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
         var s = adminEditSettings();
         function doUpdate(photoUrl) {
-          var data = { text: text, align: s.align, fontSize: s.fontSize, cardStyle: s.cardStyle, cardSize: s.cardSize, font: s.font, updatedAt: serverTs() };
+          var data = { text: text, align: s.align, fontSize: s.fontSize, cardStyle: s.cardStyle, cardSize: s.cardSize, cardHeight: s.cardHeight, font: s.font, updatedAt: serverTs() };
           if (photoUrl !== undefined) data.photoUrl = photoUrl;
           f.db.collection("feedPosts").doc(id).update(data).then(function () {
             igFeedCache = null;
@@ -4303,15 +4326,8 @@
             }
           });
         }
-        if (editPhotoFile) {
-          if (!f.storage) { toast("사진 저장을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
-          f.storage.ref("feedPhotos/" + id + ".jpg").put(editPhotoFile).then(function (snap) {
-            return snap.ref.getDownloadURL();
-          }).then(function (url) {
-            doUpdate(url);
-          }).catch(function () {
-            toast("사진 올리기에 실패했어요. 다시 시도해 주세요.");
-          });
+        if (editPhotoDataUrl) {
+          doUpdate(editPhotoDataUrl);
         } else if (editPhotoRemoved) {
           doUpdate("");
         } else {
@@ -4369,9 +4385,14 @@
         var file = ev.target.files && ev.target.files[0];
         if (!file) return;
         if (!pickPhotoFile(file, ev.target)) return;
-        resizePhotoFile(file).then(function (blob) {
-          adminPhotoFile = blob;
-          showPhotoPreview($("admin-photo-preview"), blob);
+        photoToDataURL(file).then(function (dataUrl) {
+          if (!dataUrl) {
+            toast("사진이 너무 커요. 더 작은 사진을 골라주세요.");
+            ev.target.value = "";
+            return;
+          }
+          adminPhotoDataUrl = dataUrl;
+          showPhotoPreview($("admin-photo-preview"), dataUrl);
           var rm = $("btn-admin-photo-remove");
           if (rm) rm.hidden = false;
           updateAdminPreview();
@@ -4379,7 +4400,7 @@
       });
       var adminPhotoRemove = $("btn-admin-photo-remove");
       if (adminPhotoRemove) adminPhotoRemove.addEventListener("click", function () {
-        adminPhotoFile = null;
+        adminPhotoDataUrl = null;
         if (adminPhotoInput) adminPhotoInput.value = "";
         var pv = $("admin-photo-preview");
         if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
@@ -4394,6 +4415,12 @@
       if (adminSizeRange) adminSizeRange.addEventListener("input", function () {
         var val = $("admin-size-val");
         if (val) val.textContent = adminSizeRange.value + "%";
+        updateAdminPreview();
+      });
+      var adminHeightRange = $("admin-height-range");
+      if (adminHeightRange) adminHeightRange.addEventListener("input", function () {
+        var val = $("admin-height-val");
+        if (val) val.textContent = adminHeightRange.value + "%";
         updateAdminPreview();
       });
       var adminTextInput = $("admin-text");
