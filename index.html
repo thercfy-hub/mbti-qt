@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>청매묵상</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#16a832">
+    <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,51 +16,53 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <style>
       :root {
+        /* 테마 (v40): 인스타그램처럼 깔끔한 흰색. 초록은 로고(새싹)와 핵심 버튼에만 작게 남아요.
+           나머지는 흰색·검정·회색이에요. --accent(초록)는 기본 버튼·선택 표시 같은 핵심 액센트에만 써요. */
         color-scheme: light dark;
-        --bg: #f1f9e9;
-        --bg-soft: #e4f4d4;
+        --bg: #ffffff;
+        --bg-soft: #fafafa;
         --card: #ffffff;
-        --card-tint: #f5fbef;
-        --ink: #1a2e1c;
-        --ink-2: #3f5d42;
-        --muted: #648266;
-        --line: #cfe6bd;
+        --card-tint: #fafafa;
+        --ink: #262626;
+        --ink-2: #525252;
+        --muted: #8e8e8e;
+        --line: #dbdbdb;
         --accent: #16a832;
-        --accent-ink: #0e7a23;
-        --accent-soft: #ddf5d0;
-        --selected-bg: #e5f7d9;
+        --accent-ink: #262626;
+        --accent-soft: #efefef;
+        --selected-bg: #efefef;
         --danger: #b3372a;
         --danger-soft: #fbeae7;
         --leaf: #2fbf45;
         --soil: #96684a;
         --bloom: #f5b921;
         --fruit: #d84f4f;
-        --shadow: 0 1px 2px rgba(21, 128, 45, .06), 0 10px 28px rgba(21, 128, 45, .10);
-        --nav-bg: rgba(255, 255, 255, .92);
-        --radius: 18px;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .06);
+        --nav-bg: rgba(255, 255, 255, .94);
+        --radius: 12px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0e1f10;
-          --bg-soft: #152b16;
-          --card: #182f1a;
-          --card-tint: #1c351e;
-          --ink: #edf9e9;
-          --ink-2: #bfe3b8;
-          --muted: #8aab8c;
-          --line: #2e5230;
+          --bg: #000000;
+          --bg-soft: #0d0d0d;
+          --card: #000000;
+          --card-tint: #121212;
+          --ink: #f5f5f5;
+          --ink-2: #d4d4d4;
+          --muted: #a8a8a8;
+          --line: #262626;
           --accent: #4ade66;
-          --accent-ink: #8bf09a;
-          --accent-soft: #1d4023;
-          --selected-bg: #204628;
+          --accent-ink: #f5f5f5;
+          --accent-soft: #262626;
+          --selected-bg: #262626;
           --danger: #ff9a8a;
           --danger-soft: #3d2320;
           --leaf: #66dc7a;
           --soil: #b0825a;
           --bloom: #f5b921;
           --fruit: #ef7070;
-          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.35);
-          --nav-bg: rgba(16, 36, 18, .94);
+          --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .45);
+          --nav-bg: rgba(0, 0, 0, .94);
         }
       }
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -525,7 +527,7 @@
       .pe-area { margin-bottom: 14px; }
 
       .modal-back {
-        display: none; position: fixed; inset: 0; background: rgba(10, 38, 16, .48); z-index: 60;
+        display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 60;
         align-items: flex-end; justify-content: center;
       }
       .modal-back.show { display: flex; }
@@ -551,7 +553,7 @@
       .grow-row { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
       .grow-row img {
         width: 96px; height: 96px; border-radius: 14px; object-fit: cover;
-        background: #f6f1e2; flex: 0 0 auto; display: block;
+        background: var(--card-tint); flex: 0 0 auto; display: block;
       }
       .grow-title { font-size: 16.5px; font-weight: 800; margin: 0 0 3px; }
       .grow-note { font-size: 14px; color: var(--ink-2); margin: 0; line-height: 1.55; }
@@ -564,7 +566,7 @@
         padding: 10px 6px 9px; text-align: center;
       }
       .tree-cell img {
-        width: 100%; height: 74px; object-fit: contain; background: #f6f1e2;
+        width: 100%; height: 74px; object-fit: contain; background: var(--card-tint);
         border-radius: 10px; display: block; margin: 0 auto 7px;
       }
       .tree-cell .t-name { font-size: 13px; font-weight: 800; line-height: 1.35; }
@@ -574,12 +576,12 @@
       .tree-cell.locked img { filter: saturate(.72); opacity: .62; }
       .tree-cell .lock-badge {
         position: absolute; top: 6px; right: 6px; width: 22px; height: 22px;
-        border-radius: 999px; background: rgba(35, 48, 28, .88);
+        border-radius: 999px; background: rgba(0, 0, 0, .88); border: 1px solid rgba(255, 255, 255, .3);
         display: flex; align-items: center; justify-content: center;
         box-shadow: 0 1px 4px rgba(0, 0, 0, .25); z-index: 2;
       }
       .tree-cell .lock-badge svg { width: 12px; height: 12px; display: block; }
-      .done-crop img { background: #f6f1e2; }
+      .done-crop img { background: var(--card-tint); }
       .lobby-auth { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .lobby-install-row { flex-basis: 100%; }
       .btn-login {
