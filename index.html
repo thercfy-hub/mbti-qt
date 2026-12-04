@@ -226,7 +226,9 @@
       }
       .lobby-nav button:active, .lobby-nav a:active { background: var(--accent-soft); }
       /* 오늘의 묵상 (v42): 카드 테두리·박스 없이 화면 끝까지 닿는 피드예요.
-         로비는 100dvh 고정이라 피드 영역이 남은 공간을 채워요. */
+         로비는 100dvh 고정이라 피드 영역이 남은 공간을 채워요.
+         (v43): 피드 영역은 따뜻한 책상 질감(린넨·종이 느낌)이고, 그 위에 흰 폴라로이드
+         카드를 올려놓은 모양이에요. 카드 양옆·위아래로 질감이 보여요. */
       .ig-card {
         position: relative; z-index: 3; flex: 1 1 auto; min-height: 0;
         display: flex; flex-direction: column;
@@ -238,26 +240,50 @@
       .ig-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 14px 0 0; }
       .ig-card-title { font-size: 17px; font-weight: 800; color: var(--ink); margin: 0; }
       .ig-card-sub { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-      /* 캐러셀: 가로 스크롤 스냅으로 옆으로 넘겨 봐요. 글 카드는 화면 가로를 꽉 채워요(v42). */
-      .ig-carousel { display: flex; gap: 0; margin: 12px -18px 0; padding: 0;
+      /* 캐러셀: 가로 스크롤 스냅으로 옆으로 넘겨 봐요.
+         (v43) 배경은 따뜻한 책상 질감이에요. CSS만으로 표현해요(외부 이미지 없음):
+         따뜻한 크림 바탕 + 가로·세로 가는 실(린넨 결) + 위쪽 부드러운 빛. 대비는 낮게 해서
+         카드 위 글씨가 잘 보여요. 헤더·하단 메뉴는 건드리지 않아요(흰색 그대로). */
+      .ig-carousel { display: flex; gap: 0; margin: 12px -18px 0; padding: 18px 0;
         flex: 1 1 auto; min-height: 0; align-items: stretch;
         overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x;
-        border-top: 1px solid var(--line); }
+        border-top: 1px solid var(--line);
+        background-color: #f2e6cd;
+        background-image:
+          radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 55%),
+          repeating-linear-gradient(0deg, rgba(120, 84, 40, .05) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+          repeating-linear-gradient(90deg, rgba(120, 84, 40, .045) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+          linear-gradient(160deg, #f6ecd4, #ecd9b4 60%, #e7d2a8); }
+      @media (prefers-color-scheme: dark) {
+        /* 다크 모드 질감: 어두운 따뜻한 나무·종이 느낌. 카드(흰 폴라로이드)는 그대로예요. */
+        .ig-carousel {
+          background-color: #221a10;
+          background-image:
+            radial-gradient(120% 90% at 50% 0%, rgba(255, 220, 160, .10), rgba(255, 220, 160, 0) 55%),
+            repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+            repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+            linear-gradient(160deg, #2b2115, #20180e 60%, #1a130a); }
+      }
       .ig-carousel::-webkit-scrollbar { display: none; }
       .ig-carousel.is-empty { overflow: hidden; }
-      .ig-post { flex: 0 0 100%; max-width: none; scroll-snap-align: start;
-        border: 0; border-radius: 0; overflow: hidden;
-        background: var(--card-tint); text-decoration: none;
+      /* 폴라로이드 카드 (v43): 흰 카드예요. 양옆·위아래로 질감 배경이 보이게 여백을 둬요.
+         카드는 항상 흰색이라 글씨·날짜 색도 흰 카드에 맞게 고정해요(다크 모드에서도 같아요). */
+      .ig-post { flex: 0 0 calc(100% - 48px); max-width: none; scroll-snap-align: center;
+        margin: 0 24px; border: 0; border-radius: 6px; overflow: hidden;
+        background: #fffdf8; color: #262626; text-decoration: none;
+        box-shadow: 0 2px 6px rgba(60, 40, 10, .12), 0 14px 30px rgba(60, 40, 10, .14);
         display: flex; flex-direction: column; justify-content: center; align-items: center; }
       /* 글 카드 (v39): 글 길이에 따라 글자 크기를 자동 조절해요. 짧으면 크게, 길면 작게.
-         카드 높이는 캐러셀이 채우고, 글은 가운데 정렬해요. 귀여운 Jua 폰트예요. */
+         카드 높이는 캐러셀이 채우고, 글은 가운데 정렬해요. 귀여운 Jua 폰트예요.
+         (v43) 말줄임표 자르기를 없앴어요. 긴 글은 여러 장으로 나눠서 보여줘요. */
       .feed-text-card { justify-content: center; align-items: center; text-align: center; padding: 28px 24px; }
-      /* 글 카드 날짜 (v42): 카드마다 날짜를 작고 깔끔하게 보여줘요. */
-      .feed-date { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
+      /* 글 카드 날짜 (v42): 카드마다 날짜를 작고 깔끔하게 보여줘요. (v43: 흰 카드 고정 색) */
+      .feed-date { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: #8e8e8e; letter-spacing: -0.01em; }
+      /* 페이지 표시 (v43): 긴 글이 여러 장으로 나뉠 때만 보여요. 예: 1/3, 2/3 */
+      .feed-page { margin: 10px 0 0; font-size: 12px; font-weight: 700; color: #8e8e8e; letter-spacing: .06em; }
       .feed-text { margin: 0; font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-        line-height: 1.6; word-break: keep-all; overflow-wrap: break-word;
-        display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+        line-height: 1.6; word-break: keep-all; overflow-wrap: break-word; white-space: pre-line; color: inherit; }
       .feed-text-xl { font-size: 30px; }
       .feed-text-lg { font-size: 24px; }
       .feed-text-md { font-size: 19px; }
@@ -2339,7 +2365,8 @@
       /* ================= 오늘의 묵상 (v39) =================
          관리자가 직접 올린 글(text)을 Firestore feedPosts에서 읽어요.
          사진은 없어요. 글 길이에 따라 글자 크기를 자동 조절해요
-         (짧으면 크게, 길면 작게). 글은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요. */
+         (짧으면 크게, 길면 작게). 글은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요.
+         (v43) 긴 글은 여러 장으로 나눠서 보여줘요. splitFeedText() 참고. */
       var igFeedCache = null;
       var igFeedLoading = false;
       function feedTextSizeClass(text) {
@@ -2348,6 +2375,54 @@
         if (len <= 60) return "feed-text-lg";
         if (len <= 140) return "feed-text-md";
         return "feed-text-sm";
+      }
+      /* 긴 글 페이지 나누기 (v43): 한 장에 약 120자 내외, 문장 단위로 나눠요.
+         마침표·물음표·느낌표·말줄임표 뒤나 문단 경계에서 나누고, 단어 중간에서는 자르지 않아요.
+         문장 하나가 120자를 넘으면 띄어쓰기 경계에서 나눠요(띄어쓰기가 없으면 어쩔 수 없이 자름).
+         렌더링만 나누는 거라 관리자 패널의 입력·수정·삭제는 글 전체를 대상으로 그대로 동작해요. */
+      var FEED_PAGE_LEN = 120;
+      function splitFeedText(text) {
+        var t = String(text || "").trim();
+        if (!t) return [""];
+        var units = [];
+        var paras = t.split(/\n/);
+        for (var pi = 0; pi < paras.length; pi++) {
+          var p = paras[pi].trim();
+          if (!p) continue;
+          var sens = p.match(/[^.!?…。]+(?:[.!?…。]+["'”’)\]]*|$)/g) || [p];
+          for (var si = 0; si < sens.length; si++) {
+            var s = sens[si].trim();
+            if (s) units.push({ s: s, br: si === 0 && units.length > 0 });
+          }
+        }
+        if (!units.length) return [t];
+        var pages = [];
+        var page = "";
+        function pushPage() { if (page) { pages.push(page); page = ""; } }
+        for (var ui = 0; ui < units.length; ui++) {
+          var u = units[ui].s;
+          if (u.length > FEED_PAGE_LEN) {
+            pushPage();
+            var rest = u;
+            while (rest.length > FEED_PAGE_LEN) {
+              var cut = rest.lastIndexOf(" ", FEED_PAGE_LEN);
+              if (cut <= 0) cut = FEED_PAGE_LEN;
+              pages.push(rest.slice(0, cut).trim());
+              rest = rest.slice(cut).trim();
+            }
+            page = rest;
+            continue;
+          }
+          var sep = page ? (units[ui].br ? "\n" : " ") : "";
+          if (page && page.length + sep.length + u.length > FEED_PAGE_LEN) {
+            pushPage();
+            page = u;
+          } else {
+            page += sep + u;
+          }
+        }
+        pushPage();
+        return pages.length ? pages : [t];
       }
       function loadCheongmaeFeed() {
         if (igFeedCache) { renderCheongmaeFeed(igFeedCache); return; }
@@ -2398,13 +2473,22 @@
           return;
         }
         box.classList.remove("is-empty");
-        box.innerHTML = posts.slice(0, 12).map(function (p) {
+        /* (v43) 긴 글은 여러 장으로 나눠요. 캐러셀은 모든 글의 모든 장을 순서대로 보여줘요
+           (최신 글의 장들부터, 그다음 이전 글…). 짧은 글은 한 장 그대로예요.
+           여러 장인 글에만 "1/3" 같은 페이지 표시를 달아요. */
+        var cards = [];
+        posts.slice(0, 12).forEach(function (p) {
           var text = String(p.text || "").trim();
           var date = feedDateLabel(p.createdAt);
-          return '<div class="ig-post feed-text-card"><p class="feed-text ' + feedTextSizeClass(text) + '">' + esc(text) + '</p>'
-            + (date ? '<p class="feed-date">' + esc(date) + '</p>' : '') + '</div>';
-        }).join("");
-        if (hint) hint.hidden = posts.length < 2;
+          var chunks = splitFeedText(text);
+          chunks.forEach(function (chunk, i) {
+            cards.push('<div class="ig-post feed-text-card"><p class="feed-text ' + feedTextSizeClass(chunk) + '">' + esc(chunk) + '</p>'
+              + (date ? '<p class="feed-date">' + esc(date) + '</p>' : '')
+              + (chunks.length > 1 ? '<p class="feed-page">' + (i + 1) + '/' + chunks.length + '</p>' : '') + '</div>');
+          });
+        });
+        box.innerHTML = cards.join("");
+        if (hint) hint.hidden = cards.length < 2;
       }
 
       /* ================= 홈 ================= */
