@@ -149,7 +149,7 @@
       .lobby-ui {
         position: relative; z-index: 2; height: 100%;
         display: flex; flex-direction: column;
-        padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+        padding: 20px 18px 0;
         pointer-events: none;
       }
       .lobby-ui button, .lobby-ui a, .lobby-ui .done-banner { pointer-events: auto; }
@@ -211,44 +211,50 @@
       .field-crops-label { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 10px 0 0; }
       .done-crop { display: flex; justify-content: center; }
       .done-crop img { width: 110px; height: 110px; border-radius: 16px; object-fit: cover; background: #fff; }
+      /* 하단 메뉴 (v42): 인스타그램 탭바처럼 — 흰색 바, 얇은 위쪽 경계선만. 화면 아래 끝에 붙어요. */
       .lobby-nav {
-        position: relative; z-index: 3;
+        position: relative; z-index: 3; flex-shrink: 0;
         display: grid; grid-template-columns: repeat(5, 1fr);
-        background: var(--nav-bg); border: 1px solid var(--line);
-        border-radius: 18px; overflow: hidden; box-shadow: var(--shadow);
-        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        background: var(--card); border: 0; border-top: 1px solid var(--line);
+        border-radius: 0; overflow: visible; box-shadow: none;
+        margin: 0 -18px; padding: 4px 0 calc(8px + env(safe-area-inset-bottom));
       }
       .lobby-nav button, .lobby-nav a {
         display: inline-flex; align-items: center; justify-content: center;
-        min-height: 56px; background: transparent; border: 0;
-        border-left: 1px solid var(--line);
-        color: var(--ink); font-weight: 800; font-size: clamp(12px, 3.4vw, 15.5px); letter-spacing: -0.02em; white-space: nowrap; text-decoration: none; padding: 0 2px;
+        min-height: 48px; background: transparent; border: 0;
+        color: var(--ink); font-weight: 700; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap; text-decoration: none; padding: 0 2px;
       }
-      .lobby-nav > :first-child { border-left: 0; }
       .lobby-nav button:active, .lobby-nav a:active { background: var(--accent-soft); }
-      /* 오늘의 묵상 카드 (v39: 글 중심): 로비 탭 레이어(z-index 1)보다 위에 둬서 링크가 눌려요.
-         로비는 100dvh 고정이라 피드 카드가 남은 공간을 채우고 글 카드가 크게 보여줘요(v39). */
-      .lobby-nav { flex-shrink: 0; }
+      /* 오늘의 묵상 (v42): 카드 테두리·박스 없이 화면 끝까지 닿는 피드예요.
+         로비는 100dvh 고정이라 피드 영역이 남은 공간을 채워요. */
       .ig-card {
-        position: relative; z-index: 3; flex-shrink: 0;
-        margin: 12px 0; background: var(--card); border: 1px solid var(--line);
-        border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+        position: relative; z-index: 3; flex: 1 1 auto; min-height: 0;
+        display: flex; flex-direction: column;
+        margin: 0; padding: 0; background: transparent; border: 0;
+        border-radius: 0; box-shadow: none;
         pointer-events: auto; text-align: left;
       }
       .lobby-ui .ig-card { pointer-events: auto; }
-      .ig-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-      .ig-card-title { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0; }
+      .ig-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 14px 0 0; }
+      .ig-card-title { font-size: 17px; font-weight: 800; color: var(--ink); margin: 0; }
       .ig-card-sub { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-      /* 캐러셀: 가로 스크롤 스냅으로 옆으로 넘겨 봐요. 글 카드는 로비 남은 공간을 채워요(v39). */
-      .ig-carousel { display: flex; gap: 10px; margin: 10px -16px 0; padding: 2px 16px 8px;
+      /* 캐러셀: 가로 스크롤 스냅으로 옆으로 넘겨 봐요. 글 카드는 화면 가로를 꽉 채워요(v42). */
+      .ig-carousel { display: flex; gap: 0; margin: 12px -18px 0; padding: 0;
+        flex: 1 1 auto; min-height: 0; align-items: stretch;
         overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch; scrollbar-width: thin; touch-action: pan-x; }
-      .ig-post { flex: 0 0 78%; max-width: 260px; scroll-snap-align: start;
-        border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
-        background: var(--card); text-decoration: none; display: block; }
+        -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x;
+        border-top: 1px solid var(--line); }
+      .ig-carousel::-webkit-scrollbar { display: none; }
+      .ig-carousel.is-empty { overflow: hidden; }
+      .ig-post { flex: 0 0 100%; max-width: none; scroll-snap-align: start;
+        border: 0; border-radius: 0; overflow: hidden;
+        background: var(--card-tint); text-decoration: none;
+        display: flex; flex-direction: column; justify-content: center; align-items: center; }
       /* 글 카드 (v39): 글 길이에 따라 글자 크기를 자동 조절해요. 짧으면 크게, 길면 작게.
          카드 높이는 캐러셀이 채우고, 글은 가운데 정렬해요. 귀여운 Jua 폰트예요. */
-      .feed-text-card { justify-content: center; align-items: center; text-align: center; padding: 28px 22px; }
+      .feed-text-card { justify-content: center; align-items: center; text-align: center; padding: 28px 24px; }
+      /* 글 카드 날짜 (v42): 카드마다 날짜를 작고 깔끔하게 보여줘요. */
+      .feed-date { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
       .feed-text { margin: 0; font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
         line-height: 1.6; word-break: keep-all; overflow-wrap: break-word;
         display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
@@ -258,8 +264,13 @@
       .feed-text-sm { font-size: 16px; }
       .ig-post-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding: 8px 10px 10px; }
-      .ig-post-empty { display: flex; align-items: center; min-height: 140px; }
-      .ig-hint { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 8px 0 0; }
+      /* 빈 상태 (v42): 거대한 빈 박스 대신 작은 새싹 + 짧은 문구만 보여줘요. */
+      .ig-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px 20px; margin: auto; }
+      .ig-empty svg { width: 56px; height: auto; display: block; }
+      .ig-empty p { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+      .ig-empty .ig-empty-sub { font-size: 13px; font-weight: 600; color: var(--muted); }
+      .ig-hint { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 10px 0 0; text-align: center; }
+      .ig-hint[hidden] { display: none; }
       .ig-fallback {
         display: block; margin-top: 10px; font-size: 14px; font-weight: 800;
         color: var(--accent-ink); text-decoration: none;
@@ -267,10 +278,10 @@
       .ig-fallback:active { text-decoration: underline; }
       /* 로비 재디자인 (v38): 인스타그램 느낌 — 로고는 맨 위 헤더, 피드가 중간 메인.
          초록 테마(청매묵상 색감)는 그대로 두고 배치·크기만 바꿨어요. */
-      .lobby-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 4px; flex-shrink: 0; }
-      .lobby-header .qt-logo { flex-direction: row; align-items: center; gap: 8px; }
-      .lobby-header .qt-logo .qt-mark { width: 34px; }
-      .lobby-header .qt-logo .qt-word { font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 24px; margin-top: 0; letter-spacing: -0.03em; }
+      .lobby-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 10px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
+      .lobby-header .qt-logo { flex-direction: row; align-items: center; gap: 9px; }
+      .lobby-header .qt-logo .qt-mark { width: 40px; }
+      .lobby-header .qt-logo .qt-word { font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 29px; margin-top: 0; letter-spacing: -0.03em; }
       .lobby-header .qt-logo .qt-tag { display: none; }
       .lobby-header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
       .lobby-header .lobby-date { font-size: 12px; color: var(--muted); padding: 0; }
@@ -278,10 +289,6 @@
       .lobby-header .lobby-auth .auth-note { display: none; }
       .lobby-header .lobby-install-row { flex-basis: auto; }
       .lobby-header .btn-login { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
-      /* 피드 카드가 로비 남은 공간을 채우고 글 카드가 가로 거의 꽉 차게 크게 보여줘요. */
-      .lobby-ui .ig-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 10px 0 12px; }
-      .ig-carousel { flex: 1 1 auto; min-height: 0; align-items: stretch; }
-      .ig-post { flex: 0 0 96%; max-width: none; display: flex; flex-direction: column; }
       /* 관리자 피드 (v38) */
       .lobby-ui .qt-logo { pointer-events: auto; cursor: pointer; }
       #view-admin input[type="password"], #view-admin input[type="url"] { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--card-tint); padding: 13px 14px; font-size: 16px; line-height: 1.5; }
@@ -629,7 +636,7 @@
                 <p class="ig-card-title">오늘의 묵상</p>
               </div>
               <div class="ig-carousel" id="ig-carousel" aria-label="오늘의 묵상"></div>
-              <p class="ig-hint">옆으로 넘겨보세요</p>
+              <p class="ig-hint" id="ig-hint" hidden>옆으로 넘겨보세요</p>
             </div>
             <nav class="lobby-nav" aria-label="주요 메뉴">
               <button type="button" id="btn-go-community">공동체</button>
@@ -2359,21 +2366,45 @@
           })
           .catch(function () { igFeedLoading = false; renderCheongmaeFeed(null); });
       }
+      /* 글 카드 날짜 (v42): Firestore 타임스탬프(toDate/toMillis/seconds)·Date·숫자 모두 받아요. */
+      function feedDateLabel(ts) {
+        var d = null;
+        try {
+          if (!ts) return "";
+          if (typeof ts.toDate === "function") d = ts.toDate();
+          else if (typeof ts.toMillis === "function") d = new Date(ts.toMillis());
+          else if (typeof ts.seconds === "number") d = new Date(ts.seconds * 1000);
+          else if (ts instanceof Date) d = ts;
+          else if (typeof ts === "number") d = new Date(ts);
+        } catch (e) { return ""; }
+        if (!d || isNaN(d.getTime())) return "";
+        return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+      }
       function renderCheongmaeFeed(data) {
         var box = $("ig-carousel");
         if (!box) return;
+        var hint = $("ig-hint");
         var posts = (Array.isArray(data) ? data : []).filter(function (p) {
           return p && String(p.text || "").trim();
         });
         if (!posts.length) {
-          box.innerHTML = '<div class="ig-post ig-post-empty">'
-            + '<span class="ig-post-cap">아직 오늘의 묵상이 없어요.</span></div>';
+          /* 빈 상태 (v42): 거대한 빈 박스 대신 작은 새싹 + 짧은 문구만 보여줘요. */
+          box.classList.add("is-empty");
+          box.innerHTML = '<div class="ig-empty">'
+            + '<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><path d="M36 31 C35 17.5 27.5 8.5 13.5 5.5 C12.8 20.5 20.5 30.5 34.5 33.5 Z" fill="var(--leaf)"/><path d="M36 31 C37 17.5 44.5 8.5 58.5 5.5 C59.2 20.5 51.5 30.5 37.5 33.5 Z" fill="var(--leaf)" opacity=".78"/><path d="M36 33 C35.6 44 35.6 55 36 67" stroke="var(--leaf)" stroke-width="4.6" stroke-linecap="round" fill="none"/><path d="M17 69.8 Q36 65 55 69.8" stroke="var(--soil)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>'
+            + '<p>아직 오늘의 묵상이 없어요.</p>'
+            + '<p class="ig-empty-sub">오늘의 묵상이 올라오면 여기에 보여요</p></div>';
+          if (hint) hint.hidden = true;
           return;
         }
+        box.classList.remove("is-empty");
         box.innerHTML = posts.slice(0, 12).map(function (p) {
           var text = String(p.text || "").trim();
-          return '<div class="ig-post feed-text-card"><p class="feed-text ' + feedTextSizeClass(text) + '">' + esc(text) + '</p></div>';
+          var date = feedDateLabel(p.createdAt);
+          return '<div class="ig-post feed-text-card"><p class="feed-text ' + feedTextSizeClass(text) + '">' + esc(text) + '</p>'
+            + (date ? '<p class="feed-date">' + esc(date) + '</p>' : '') + '</div>';
         }).join("");
+        if (hint) hint.hidden = posts.length < 2;
       }
 
       /* ================= 홈 ================= */
