@@ -288,6 +288,40 @@
       .feed-text-lg { font-size: 24px; }
       .feed-text-md { font-size: 19px; }
       .feed-text-sm { font-size: 16px; }
+      .feed-text-set-lg { font-size: 22px; }
+      /* 글별 폰트 (v44 폰트 선택): feedPosts font 키에 따라 글씨체를 바꿔요. 기본값은 주아예요.
+         .feed-text보다 뒤에 있어서 같은 글에 붙으면 이쪽이 이겨요. */
+      .feed-font-jua { font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+      .feed-font-gowun { font-family: "Gowun Dodum", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+      .feed-font-myeongjo { font-family: "Nanum Myeongjo", serif, "Noto Sans KR", sans-serif; }
+      .feed-font-gaegu { font-family: "Gaegu", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+      /* 로비 배경 사진 (v44): 현재 카드의 사진이 로비 전체 뒤에 깔려요.
+         사진이 있을 때(#view-home.has-photo)만 캐러셀 배경을 투명하게 하고
+         위·아래 그라데이션 + 흰 글씨·어두운 메뉴 바로 바꿔요.
+         사진이 없으면 v43 모습(흰 헤더·흰 메뉴·따뜻한 질감 캐러셀) 그대로예요. */
+      .lobby-bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+      #view-home.has-photo .lobby-bg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 170px; background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,0)); pointer-events: none; }
+      #view-home.has-photo .lobby-bg::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 140px; background: linear-gradient(to top, rgba(0,0,0,.5), rgba(0,0,0,0)); pointer-events: none; }
+      #view-home.has-photo .ig-carousel { background-color: transparent; background-image: none; border-top-color: rgba(255,255,255,.35); }
+      #view-home.has-photo .lobby-header { border-bottom-color: rgba(255,255,255,.35); }
+      #view-home.has-photo .lobby-header .qt-word { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+      #view-home.has-photo .lobby-header .lobby-date { color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+      #view-home.has-photo .ig-card-title { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+      #view-home.has-photo .ig-hint { color: rgba(255,255,255,.9); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+      #view-home.has-photo .lobby-nav { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-top-color: rgba(255,255,255,.25); }
+      #view-home.has-photo .lobby-nav button, #view-home.has-photo .lobby-nav a { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+      #view-home.has-photo .lobby-nav button:active, #view-home.has-photo .lobby-nav a:active { background: rgba(255,255,255,.18); }
+      /* 글별 카드 스타일 (v44): 폴라로이드(흰 카드) / 메모지(노란 줄무늬 + 테이프 + 살짝 기울임).
+         메모지 테이프(::before)가 카드 위로 삐져나오게 overflow를 풀어요. */
+      .card-polaroid { background: #fffdf8; }
+      .card-memo { position: relative; background: #fff8cf; background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(90,70,20,.10) 28px); }
+      .card-memo::before { content: ""; position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 92px; height: 24px; background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.06); }
+      .ig-post.card-polaroid { border-radius: 8px; }
+      .ig-post.card-memo { border-radius: 3px; transform: rotate(-1.4deg); overflow: visible; color: #3a3226; }
+      .ig-post.card-memo .feed-date { color: #9a8a6a; }
+      .ig-post.card-memo .feed-page { color: #b3a37e; }
+      .feed-text-card.align-left { align-items: flex-start; text-align: left; }
+      .feed-text-card.align-center { align-items: center; text-align: center; }
       .ig-post-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding: 8px 10px 10px; }
       /* 빈 상태 (v42): 거대한 빈 박스 대신 작은 새싹 + 짧은 문구만 보여줘요. */
@@ -327,6 +361,31 @@
       .admin-post-body { flex: 1; min-width: 0; }
       .admin-post-cap { font-size: 13.5px; line-height: 1.5; margin: 0 0 4px; word-break: break-word; }
       .admin-post-date { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+      /* 관리자 피드 설정 칸 (v44, 시안 admin-v4): 사진·정렬·크기·종류·슬라이더·미리보기 */
+      .admin-photo-box { border: 2px dashed var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+      .admin-photo-box img { width: 100%; height: 130px; object-fit: cover; display: block; }
+      .admin-photo-btn { display: block; width: 100%; padding: 11px; border: 0; background: var(--card); font-size: 15px; font-weight: 700; color: var(--accent-ink); }
+      .admin-photo-btn + .admin-photo-btn { border-top: 1px solid var(--line); color: var(--muted); }
+      #view-admin .seg { display: flex; gap: 8px; }
+      #view-admin .seg button { flex: 1; padding: 11px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 15px; font-weight: 700; color: var(--ink-2); }
+      #view-admin .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+      /* 폰트 선택 버튼: 각 폰트 이름이 그 폰트로 보여요. */
+      #view-admin .seg [data-font="jua"] { font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+      #view-admin .seg [data-font="gowun"] { font-family: "Gowun Dodum", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+      #view-admin .seg [data-font="myeongjo"] { font-family: "Nanum Myeongjo", serif, "Noto Sans KR", sans-serif; }
+      #view-admin .seg [data-font="gaegu"] { font-family: "Gaegu", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+      .admin-slider-row { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+      .admin-slider-row input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: var(--accent-soft); outline: none; }
+      .admin-slider-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.3); }
+      .admin-slider-row input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.3); }
+      .admin-slider-val { font-size: 15px; font-weight: 800; color: var(--accent-ink); min-width: 42px; text-align: right; }
+      .admin-preview { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; justify-content: center; }
+      .admin-mini-card { position: relative; width: 200px; max-width: 100%; padding: 16px 14px; text-align: center; font-size: 15px; line-height: 1.6; color: #262626; box-shadow: 0 4px 14px rgba(0,0,0,.2); word-break: keep-all; overflow-wrap: break-word; white-space: pre-line; }
+      .admin-mini-card small { display: block; margin-top: 8px; font-size: 11px; color: #8e8e8e; }
+      .admin-mini-card.card-polaroid { border-radius: 6px; }
+      .admin-mini-card.card-memo { border-radius: 3px; transform: rotate(-1.4deg); color: #3a3226; }
+      .admin-mini-card.card-memo small { color: #b3a37e; }
+      .admin-mini-card.align-left { text-align: left; }
       .hero-card { padding: 26px 22px; }
       .hero-card .qt-title { font-size: 25px; font-weight: 800; line-height: 1.35; margin: 14px 0 8px; letter-spacing: -0.02em; }
       .hero-card .verse-one { color: var(--ink-2); font-size: 15.5px; margin: 0 0 22px; }
@@ -636,13 +695,14 @@
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Myeongjo&family=Gaegu&display=swap" rel="stylesheet">
   </head>
   <body>
     <div class="app">
       <main>
         <!-- 1. 홈 -->
         <section class="view lobby" id="view-home">
+          <div class="lobby-bg" id="lobby-bg" aria-hidden="true"></div>
           <button class="lobby-tap" id="btn-lobby-start" type="button" aria-label="오늘의 QT 질문지 시작하기"></button>
           <div class="lobby-ui">
             <header class="lobby-header">
@@ -692,8 +752,47 @@
           <div id="admin-panel" hidden>
             <div class="card" style="margin-top:16px;">
               <h2 class="section-title">새 글 올리기</h2>
-              <label class="field-label" for="admin-text">글 내용</label>
+              <label class="field-label">배경 사진</label>
+              <div class="admin-photo-box">
+                <img id="admin-photo-preview" alt="배경 사진 미리보기" hidden>
+                <button class="admin-photo-btn" id="btn-admin-photo" type="button">📷 사진 올리기 / 바꾸기</button>
+                <button class="admin-photo-btn" id="btn-admin-photo-remove" type="button" hidden>사진 없애기</button>
+              </div>
+              <input type="file" id="admin-photo-input" accept="image/*" hidden>
+              <label class="field-label" for="admin-text" style="margin-top:14px;">글 내용</label>
               <textarea id="admin-text" rows="4" placeholder="로비 피드에 보일 글을 적어 주세요."></textarea>
+              <label class="field-label" style="margin-top:14px;">글씨 정렬</label>
+              <div class="seg" id="admin-align-seg">
+                <button type="button" data-align="left">왼쪽 정렬</button>
+                <button type="button" data-align="center" class="on">가운데 정렬</button>
+              </div>
+              <label class="field-label" style="margin-top:14px;">글씨 크기</label>
+              <div class="seg" id="admin-size-seg">
+                <button type="button" data-fontsize="small">작게</button>
+                <button type="button" data-fontsize="medium" class="on">보통</button>
+                <button type="button" data-fontsize="large">크게</button>
+              </div>
+              <label class="field-label" style="margin-top:14px;">폰트</label>
+              <div class="seg" id="admin-font-seg">
+                <button type="button" data-font="jua" class="on">주아</button>
+                <button type="button" data-font="gowun">고운 돋움</button>
+                <button type="button" data-font="myeongjo">나눔 명조</button>
+                <button type="button" data-font="gaegu">개구</button>
+              </div>
+              <label class="field-label" style="margin-top:14px;">카드 종류</label>
+              <div class="seg" id="admin-style-seg">
+                <button type="button" data-cardstyle="memo">메모지</button>
+                <button type="button" data-cardstyle="polaroid" class="on">폴라로이드</button>
+              </div>
+              <label class="field-label" style="margin-top:14px;">카드 크기 — 밀어서 줄이고 늘리기</label>
+              <div class="admin-slider-row">
+                <span aria-hidden="true">−</span>
+                <input type="range" id="admin-size-range" min="60" max="130" value="100">
+                <span aria-hidden="true">＋</span>
+                <span class="admin-slider-val" id="admin-size-val">100%</span>
+              </div>
+              <label class="field-label" style="margin-top:14px;">미리보기</label>
+              <div class="admin-preview"><div class="admin-mini-card card-polaroid align-center" id="admin-mini-card">글을 적으면 여기에 미리 보여요.</div></div>
               <div class="btn-row"><button class="btn btn-primary" id="btn-admin-upload" type="button">피드에 올리기</button></div>
               <p class="sub admin-status" id="admin-upload-status"></p>
             </div>
@@ -956,6 +1055,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
     <script>
       window.FB = null;
       window.FBReady = (function () {
@@ -977,6 +1077,7 @@
             app: fbApp,
             auth: firebase.auth(),
             db: firebase.firestore(),
+            storage: (firebase.storage ? firebase.storage() : null),
             firebase: firebase,
             provider: new firebase.auth.GoogleAuthProvider()
           };
@@ -2364,8 +2465,9 @@
 
       /* ================= 오늘의 묵상 (v39) =================
          관리자가 직접 올린 글(text)을 Firestore feedPosts에서 읽어요.
-         사진은 없어요. 글 길이에 따라 글자 크기를 자동 조절해요
-         (짧으면 크게, 길면 작게). 글은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요.
+         (v44) 글마다 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기가 있어요.
+         사진이 있는 글은 그 사진이 로비 배경이 되고, 없으면 v43 따뜻한 질감 배경이에요.
+         글은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요.
          (v43) 긴 글은 여러 장으로 나눠서 보여줘요. splitFeedText() 참고. */
       var igFeedCache = null;
       var igFeedLoading = false;
@@ -2375,6 +2477,45 @@
         if (len <= 60) return "feed-text-lg";
         if (len <= 140) return "feed-text-md";
         return "feed-text-sm";
+      }
+      /* 글별 설정 (v44): feedPosts 문서에 photoUrl/align/fontSize/cardStyle/cardSize/font가
+         들어 있어요. 없는 옛날 글은 기본값(사진 없음·가운데·보통·폴라로이드·100%·주아)으로 보여요. */
+      function feedPostSettings(p) {
+        p = p || {};
+        var cardSize = parseInt(p.cardSize, 10);
+        if (isNaN(cardSize)) cardSize = 100;
+        cardSize = Math.max(60, Math.min(130, cardSize));
+        return {
+          photoUrl: String(p.photoUrl || ""),
+          align: p.align === "left" ? "left" : "center",
+          fontSize: (p.fontSize === "small" || p.fontSize === "large") ? p.fontSize : "medium",
+          cardStyle: p.cardStyle === "memo" ? "memo" : "polaroid",
+          cardSize: cardSize,
+          font: (p.font === "gowun" || p.font === "myeongjo" || p.font === "gaegu") ? p.font : "jua"
+        };
+      }
+      function feedFontClass(font) {
+        if (font === "gowun") return "feed-font-gowun";
+        if (font === "myeongjo") return "feed-font-myeongjo";
+        if (font === "gaegu") return "feed-font-gaegu";
+        return "feed-font-jua";
+      }
+      function feedFontLabel(font) {
+        if (font === "gowun") return "고운 돋움";
+        if (font === "myeongjo") return "나눔 명조";
+        if (font === "gaegu") return "개구";
+        return "주아";
+      }
+      function feedFontSizeClass(setting) {
+        if (setting === "small") return "feed-text-sm";
+        if (setting === "large") return "feed-text-set-lg";
+        return "feed-text-md";
+      }
+      function feedSettingsSummary(s) {
+        var a = s.align === "left" ? "왼쪽 정렬" : "가운데 정렬";
+        var fs = s.fontSize === "small" ? "작게" : (s.fontSize === "large" ? "크게" : "보통");
+        var cs = s.cardStyle === "memo" ? "메모지" : "폴라로이드";
+        return a + " · " + fs + " · " + cs + " · " + s.cardSize + "% · " + feedFontLabel(s.font);
       }
       /* 긴 글 페이지 나누기 (v43): 한 장에 약 120자 내외, 문장 단위로 나눠요.
          마침표·물음표·느낌표·말줄임표 뒤나 문단 경계에서 나누고, 단어 중간에서는 자르지 않아요.
@@ -2470,6 +2611,7 @@
             + '<p>아직 오늘의 묵상이 없어요.</p>'
             + '<p class="ig-empty-sub">오늘의 묵상이 올라오면 여기에 보여요</p></div>';
           if (hint) hint.hidden = true;
+          updateLobbyBg();
           return;
         }
         box.classList.remove("is-empty");
@@ -2480,15 +2622,57 @@
         posts.slice(0, 12).forEach(function (p) {
           var text = String(p.text || "").trim();
           var date = feedDateLabel(p.createdAt);
+          var s = feedPostSettings(p);
           var chunks = splitFeedText(text);
+          var w = Math.round(272 * s.cardSize / 100);
           chunks.forEach(function (chunk, i) {
-            cards.push('<div class="ig-post feed-text-card"><p class="feed-text ' + feedTextSizeClass(chunk) + '">' + esc(chunk) + '</p>'
+            cards.push('<div class="ig-post feed-text-card card-' + s.cardStyle + ' align-' + s.align + '" data-photo="' + esc(s.photoUrl) + '" style="flex-basis:' + w + 'px;max-width:calc(100% - 48px)"><p class="feed-text ' + feedFontSizeClass(s.fontSize) + ' ' + feedFontClass(s.font) + '">' + esc(chunk) + '</p>'
               + (date ? '<p class="feed-date">' + esc(date) + '</p>' : '')
               + (chunks.length > 1 ? '<p class="feed-page">' + (i + 1) + '/' + chunks.length + '</p>' : '') + '</div>');
           });
         });
         box.innerHTML = cards.join("");
         if (hint) hint.hidden = cards.length < 2;
+        bindLobbyBgScroll(box);
+        updateLobbyBg();
+      }
+      /* 로비 배경 사진 (v44): 캐러셀 가운데에 가장 가까운 카드의 사진으로 바꿔요.
+         사진이 없는 카드(또는 빈 상태)면 배경을 없애고 v43 질감 배경으로 돌아가요.
+         바뀔 때만 갱신해서 깜빡임을 막아요. */
+      var lobbyBgUrl = "";
+      var igCarouselScrollBound = false;
+      var igBgRaf = 0;
+      function updateLobbyBg() {
+        var home = $("view-home");
+        var bg = $("lobby-bg");
+        var box = $("ig-carousel");
+        if (!home || !bg || !box) return;
+        var url = "";
+        var cards = box.querySelectorAll(".ig-post");
+        if (cards.length) {
+          var cx = box.getBoundingClientRect().left + box.clientWidth / 2;
+          var best = null, bestD = 1e9;
+          for (var i = 0; i < cards.length; i++) {
+            var r = cards[i].getBoundingClientRect();
+            var d = Math.abs((r.left + r.right) / 2 - cx);
+            if (d < bestD) { bestD = d; best = cards[i]; }
+          }
+          if (best) url = best.getAttribute("data-photo") || "";
+        }
+        if (url === lobbyBgUrl) return;
+        lobbyBgUrl = url;
+        bg.style.backgroundImage = url ? 'url("' + url.replace(/"/g, "") + '")' : "";
+        home.classList.toggle("has-photo", !!url);
+      }
+      function scheduleLobbyBg() {
+        if (igBgRaf) return;
+        igBgRaf = requestAnimationFrame(function () { igBgRaf = 0; updateLobbyBg(); });
+      }
+      function bindLobbyBgScroll(box) {
+        if (igCarouselScrollBound || !box) return;
+        igCarouselScrollBound = true;
+        box.addEventListener("scroll", scheduleLobbyBg, { passive: true });
+        window.addEventListener("resize", scheduleLobbyBg);
       }
 
       /* ================= 홈 ================= */
@@ -3730,15 +3914,22 @@
         });
       }
 
-      /* ================= 관리자 피드 (v39: 글 중심) =================
+      /* ================= 관리자 피드 (v44: 글 + 사진·설정) =================
          비밀루트: 헤더 로고(청매묵상 워드마크)를 3초 안에 5번 누르면 관리자 화면이 떠요.
-         사진 업로드는 없어요. 글(text)만 Firestore feedPosts에 저장해요.
+         글(text)과 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기를
+         Firestore feedPosts에 저장해요. 사진은 Firebase Storage feedPhotos/{문서id}.jpg에
+         올려요(규칙: 읽기는 모두, 쓰기는 로그인한 사용자만 — storage.rules 참고).
          솔직한 한계: 아래 비밀번호는 정적 파일 안에 그대로 들어 있어서, 파일을 읽으면
-         누구나 찾을 수 있어요. 글쓰기는 구글 로그인만으로 할 수 있어요 (규칙: 로그인한 사용자만 쓰기).
+         누구나 찾을 수 있어요. 글쓰기는 구글 로그인만으로 할 수 있어요.
          비밀번호는 우연히 들어오는 것을 막는 문지기일 뿐이에요. */
       var ADMIN_PASSWORD = "zkfqls123";
       var adminUnlocked = false;
       var adminPostTexts = {};
+      var adminPostData = {};
+      var adminPhotoFile = null;
+      var editPhotoFile = null;
+      var editPhotoRemoved = false;
+      var editPhotoUrl = "";
       function renderAdmin() {
         if (currentView !== "admin") return;
         var pwBox = $("admin-pw-box");
@@ -3747,6 +3938,7 @@
         pwBox.hidden = adminUnlocked;
         panel.hidden = !adminUnlocked;
         if (!adminUnlocked) return;
+        updateAdminPreview();
         var upBtn = $("btn-admin-upload");
         var statusEl = $("admin-upload-status");
         if (FBUser) {
@@ -3778,14 +3970,19 @@
         f.db.collection("feedPosts").orderBy("createdAt", "desc").limit(50).get().then(function (snap) {
           if (snap.empty) { list.innerHTML = '<p class="sub">아직 올린 글이 없어요.</p>'; return; }
           adminPostTexts = {};
+          adminPostData = {};
           list.innerHTML = snap.docs.map(function (doc) {
             var data = doc.data() || {};
             var text = String(data.text || "").trim() || "(빈 글)";
             adminPostTexts[doc.id] = text;
+            var s = feedPostSettings(data);
+            adminPostData[doc.id] = { text: String(data.text || "").trim(), photoUrl: s.photoUrl, align: s.align, fontSize: s.fontSize, cardStyle: s.cardStyle, cardSize: s.cardSize, font: s.font };
             var dateStr = "";
             try { dateStr = fullDateLabel(new Date(tsToMs(data.createdAt))); } catch (e) { dateStr = ""; }
-            return '<div class="admin-post"><div class="admin-post-body"><p class="admin-post-cap">' + esc(text) + '</p>'
-              + '<p class="admin-post-date">' + esc(dateStr) + '</p>'
+            var meta = dateStr ? dateStr + " · " + feedSettingsSummary(s) : feedSettingsSummary(s);
+            var thumb = s.photoUrl ? '<img src="' + esc(s.photoUrl) + '" alt="배경 사진">' : "";
+            return '<div class="admin-post">' + thumb + '<div class="admin-post-body"><p class="admin-post-cap">' + esc(text) + '</p>'
+              + '<p class="admin-post-date">' + esc(meta) + '</p>'
               + '<div class="btn-row" style="margin-top:0;">'
               + '<button type="button" class="btn btn-ghost" data-edit-id="' + esc(doc.id) + '">수정</button>'
               + '<button type="button" class="btn btn-ghost" data-delete-id="' + esc(doc.id) + '">삭제</button></div></div></div>';
@@ -3793,6 +3990,133 @@
         }).catch(function () {
           list.innerHTML = '<p class="sub">글 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>';
         });
+      }
+      /* ---- 관리자 사진·설정 도우미 (v44) ---- */
+      function pickPhotoFile(file, inputEl) {
+        if (!file) return false;
+        if (file.type && file.type.indexOf("image/") !== 0) {
+          toast("이미지 파일만 올릴 수 있어요.");
+          if (inputEl) inputEl.value = "";
+          return false;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          toast("사진은 10MB까지만 올릴 수 있어요.");
+          if (inputEl) inputEl.value = "";
+          return false;
+        }
+        return true;
+      }
+      /* 사진 줄이기 (v44): 가로 최대 1200px, 비율 유지, JPEG 품질 0.8.
+         줄이기에 실패하면 원본 파일 그대로 써요. */
+      function resizePhotoFile(file) {
+        return new Promise(function (resolve) {
+          var url = "";
+          try { url = URL.createObjectURL(file); } catch (e) { resolve(file); return; }
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth, h = img.naturalHeight;
+              if (!w || w <= 1200) { URL.revokeObjectURL(url); resolve(file); return; }
+              var nh = Math.round(h * 1200 / w);
+              var cv = document.createElement("canvas");
+              cv.width = 1200; cv.height = nh;
+              cv.getContext("2d").drawImage(img, 0, 0, 1200, nh);
+              URL.revokeObjectURL(url);
+              if (cv.toBlob) cv.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", 0.8);
+              else resolve(file);
+            } catch (e) { URL.revokeObjectURL(url); resolve(file); }
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+          img.src = url;
+        });
+      }
+      function showPhotoPreview(imgEl, blob) {
+        if (!imgEl) return;
+        try {
+          imgEl.src = URL.createObjectURL(blob);
+          imgEl.hidden = false;
+        } catch (e) {}
+      }
+      function bindSeg(segId) {
+        var seg = $(segId);
+        if (!seg) return;
+        seg.addEventListener("click", function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+          if (!b || !seg.contains(b)) return;
+          var btns = seg.querySelectorAll("button");
+          for (var i = 0; i < btns.length; i++) btns[i].classList.remove("on");
+          b.classList.add("on");
+          if (segId === "admin-align-seg" || segId === "admin-size-seg" || segId === "admin-style-seg" || segId === "admin-font-seg") updateAdminPreview();
+        });
+      }
+      function segValue(segId, attr, fallback) {
+        var seg = $(segId);
+        if (!seg) return fallback;
+        var b = seg.querySelector(".on");
+        return (b && b.getAttribute(attr)) || fallback;
+      }
+      function adminFormSettings() {
+        var range = $("admin-size-range");
+        var cardSize = range ? parseInt(range.value, 10) : 100;
+        if (isNaN(cardSize)) cardSize = 100;
+        return {
+          align: segValue("admin-align-seg", "data-align", "center"),
+          fontSize: segValue("admin-size-seg", "data-fontsize", "medium"),
+          cardStyle: segValue("admin-style-seg", "data-cardstyle", "polaroid"),
+          font: segValue("admin-font-seg", "data-font", "jua"),
+          cardSize: Math.max(60, Math.min(130, cardSize))
+        };
+      }
+      function adminEditSettings() {
+        var range = $("admin-edit-size-range");
+        var cardSize = range ? parseInt(range.value, 10) : 100;
+        if (isNaN(cardSize)) cardSize = 100;
+        return {
+          align: segValue("admin-edit-align-seg", "data-align", "center"),
+          fontSize: segValue("admin-edit-size-seg", "data-fontsize", "medium"),
+          cardStyle: segValue("admin-edit-style-seg", "data-cardstyle", "polaroid"),
+          font: segValue("admin-edit-font-seg", "data-font", "jua"),
+          cardSize: Math.max(60, Math.min(130, cardSize))
+        };
+      }
+      function setSegValue(segId, attr, value) {
+        var seg = $(segId);
+        if (!seg) return;
+        var btns = seg.querySelectorAll("button");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("on", btns[i].getAttribute(attr) === value);
+        }
+      }
+      function resetAdminForm() {
+        var ta = $("admin-text");
+        if (ta) ta.value = "";
+        adminPhotoFile = null;
+        var input = $("admin-photo-input");
+        if (input) input.value = "";
+        var pv = $("admin-photo-preview");
+        if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
+        var rm = $("btn-admin-photo-remove");
+        if (rm) rm.hidden = true;
+        setSegValue("admin-align-seg", "data-align", "center");
+        setSegValue("admin-size-seg", "data-fontsize", "medium");
+        setSegValue("admin-style-seg", "data-cardstyle", "polaroid");
+        setSegValue("admin-font-seg", "data-font", "jua");
+        var range = $("admin-size-range");
+        if (range) range.value = "100";
+        var val = $("admin-size-val");
+        if (val) val.textContent = "100%";
+        updateAdminPreview();
+      }
+      function updateAdminPreview() {
+        var card = $("admin-mini-card");
+        if (!card) return;
+        var s = adminFormSettings();
+        var text = ($("admin-text").value || "").trim();
+        var show = text ? text.slice(0, 80) : "글을 적으면 여기에 미리 보여요.";
+        card.className = "admin-mini-card card-" + s.cardStyle + " align-" + s.align + " " + feedFontClass(s.font);
+        card.style.width = Math.round(200 * s.cardSize / 100) + "px";
+        card.style.fontSize = s.fontSize === "small" ? "13px" : (s.fontSize === "large" ? "17px" : "15px");
+        card.innerHTML = esc(show) + "<small>" + esc(fullDateLabel(new Date())) + " · 1/1</small>";
       }
       function onAdminTextPost() {
         var f = fb();
@@ -3802,27 +4126,61 @@
         if (!f) { toast("연결을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
         var text = ($("admin-text").value || "").trim();
         if (!text) { toast("글을 먼저 적어 주세요."); return; }
+        var s = adminFormSettings();
         var btn = $("btn-admin-upload");
         btn.disabled = true;
         setStatus("올리는 중이에요…");
-        f.db.collection("feedPosts").add({
-          text: text,
-          createdAt: serverTs(),
-          authorUid: FBUser.uid
-        }).then(function () {
-          igFeedCache = null;
-          $("admin-text").value = "";
-          setStatus("피드에 올렸어요.");
-          toast("피드에 올렸어요.");
-          loadAdminPosts();
-        }).catch(function (e) {
-          if (e && e.code === "permission-denied") {
-            setStatus("글쓰기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
-          } else {
-            setStatus("올리기에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+        /* (v44) 빈 문서 참조를 먼저 만들어 id를 받아요. 사진은 그 id로
+           Storage feedPhotos/{id}.jpg에 올린 뒤, URL을 받아 문서에 저장해요. */
+        var docRef = f.db.collection("feedPosts").doc();
+        function saveDoc(photoUrl) {
+          docRef.set({
+            text: text,
+            photoUrl: photoUrl || "",
+            align: s.align,
+            fontSize: s.fontSize,
+            cardStyle: s.cardStyle,
+            cardSize: s.cardSize,
+            font: s.font,
+            createdAt: serverTs(),
+            authorUid: FBUser.uid
+          }).then(function () {
+            igFeedCache = null;
+            resetAdminForm();
+            setStatus("피드에 올렸어요.");
+            toast("피드에 올렸어요.");
+            loadAdminPosts();
+          }).catch(function (e) {
+            if (e && e.code === "permission-denied") {
+              setStatus("글쓰기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
+            } else {
+              setStatus("올리기에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+            }
+            toast("올리기에 실패했어요.");
+          }).then(function () { btn.disabled = false; });
+        }
+        if (adminPhotoFile) {
+          if (!f.storage) {
+            setStatus("사진 저장을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+            btn.disabled = false;
+            return;
           }
-          toast("올리기에 실패했어요.");
-        }).then(function () { btn.disabled = false; });
+          f.storage.ref("feedPhotos/" + docRef.id + ".jpg").put(adminPhotoFile).then(function (snap) {
+            return snap.ref.getDownloadURL();
+          }).then(function (url) {
+            saveDoc(url);
+          }).catch(function (e) {
+            if (e && e.code === "storage/unauthorized") {
+              setStatus("사진 올리기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
+            } else {
+              setStatus("사진 올리기에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+            }
+            toast("사진 올리기에 실패했어요.");
+            btn.disabled = false;
+          });
+        } else {
+          saveDoc("");
+        }
       }
       function startEditPost(id) {
         var list = $("admin-post-list");
@@ -3831,12 +4189,78 @@
         if (!item) return;
         var body = item.closest(".admin-post-body");
         if (!body) return;
-        var text = adminPostTexts[id] || "";
-        body.innerHTML = '<label class="field-label" for="admin-edit-text">글 수정</label>'
+        var d = adminPostData[id] || {};
+        var text = d.text || adminPostTexts[id] || "";
+        var s = feedPostSettings(d);
+        editPhotoFile = null;
+        editPhotoRemoved = false;
+        editPhotoUrl = s.photoUrl;
+        body.innerHTML = '<label class="field-label">배경 사진</label>'
+          + '<div class="admin-photo-box">'
+          + '<img id="admin-edit-photo-preview" alt="배경 사진 미리보기"' + (s.photoUrl ? ' src="' + esc(s.photoUrl) + '"' : ' hidden') + '>'
+          + '<button type="button" class="admin-photo-btn" id="btn-admin-edit-photo">📷 사진 올리기 / 바꾸기</button>'
+          + '<button type="button" class="admin-photo-btn" id="btn-admin-edit-photo-remove"' + (s.photoUrl ? '' : ' hidden') + '>사진 없애기</button>'
+          + '</div>'
+          + '<input type="file" id="admin-edit-photo-input" accept="image/*" hidden>'
+          + '<label class="field-label" for="admin-edit-text" style="margin-top:14px;">글 수정</label>'
           + '<textarea id="admin-edit-text" rows="4">' + esc(text) + '</textarea>'
+          + '<label class="field-label" style="margin-top:14px;">글씨 정렬</label>'
+          + '<div class="seg" id="admin-edit-align-seg">'
+          + '<button type="button" data-align="left"' + (s.align === "left" ? ' class="on"' : '') + '>왼쪽 정렬</button>'
+          + '<button type="button" data-align="center"' + (s.align === "center" ? ' class="on"' : '') + '>가운데 정렬</button></div>'
+          + '<label class="field-label" style="margin-top:14px;">글씨 크기</label>'
+          + '<div class="seg" id="admin-edit-size-seg">'
+          + '<button type="button" data-fontsize="small"' + (s.fontSize === "small" ? ' class="on"' : '') + '>작게</button>'
+          + '<button type="button" data-fontsize="medium"' + (s.fontSize === "medium" ? ' class="on"' : '') + '>보통</button>'
+          + '<button type="button" data-fontsize="large"' + (s.fontSize === "large" ? ' class="on"' : '') + '>크게</button></div>'
+          + '<label class="field-label" style="margin-top:14px;">폰트</label>'
+          + '<div class="seg" id="admin-edit-font-seg">'
+          + '<button type="button" data-font="jua"' + (s.font === "jua" ? ' class="on"' : '') + '>주아</button>'
+          + '<button type="button" data-font="gowun"' + (s.font === "gowun" ? ' class="on"' : '') + '>고운 돋움</button>'
+          + '<button type="button" data-font="myeongjo"' + (s.font === "myeongjo" ? ' class="on"' : '') + '>나눔 명조</button>'
+          + '<button type="button" data-font="gaegu"' + (s.font === "gaegu" ? ' class="on"' : '') + '>개구</button></div>'
+          + '<label class="field-label" style="margin-top:14px;">카드 종류</label>'
+          + '<div class="seg" id="admin-edit-style-seg">'
+          + '<button type="button" data-cardstyle="memo"' + (s.cardStyle === "memo" ? ' class="on"' : '') + '>메모지</button>'
+          + '<button type="button" data-cardstyle="polaroid"' + (s.cardStyle === "polaroid" ? ' class="on"' : '') + '>폴라로이드</button></div>'
+          + '<label class="field-label" style="margin-top:14px;">카드 크기 — 밀어서 줄이고 늘리기</label>'
+          + '<div class="admin-slider-row"><span aria-hidden="true">−</span>'
+          + '<input type="range" id="admin-edit-size-range" min="60" max="130" value="' + s.cardSize + '">'
+          + '<span aria-hidden="true">＋</span><span class="admin-slider-val" id="admin-edit-size-val">' + s.cardSize + '%</span></div>'
           + '<div class="btn-row" style="margin-top:10px;">'
           + '<button type="button" class="btn btn-primary" data-save-id="' + esc(id) + '">저장</button>'
           + '<button type="button" class="btn btn-ghost" data-cancel-edit="1">취소</button></div>';
+        bindSeg("admin-edit-align-seg");
+        bindSeg("admin-edit-size-seg");
+        bindSeg("admin-edit-style-seg");
+        bindSeg("admin-edit-font-seg");
+        var range = $("admin-edit-size-range");
+        var val = $("admin-edit-size-val");
+        if (range) range.addEventListener("input", function () { if (val) val.textContent = range.value + "%"; });
+        var photoBtn = $("btn-admin-edit-photo");
+        if (photoBtn) photoBtn.addEventListener("click", function () { var inp = $("admin-edit-photo-input"); if (inp) inp.click(); });
+        var photoInput = $("admin-edit-photo-input");
+        if (photoInput) photoInput.addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          if (!pickPhotoFile(file, ev.target)) return;
+          editPhotoRemoved = false;
+          resizePhotoFile(file).then(function (blob) {
+            editPhotoFile = blob;
+            showPhotoPreview($("admin-edit-photo-preview"), blob);
+            var rm = $("btn-admin-edit-photo-remove");
+            if (rm) rm.hidden = false;
+          });
+        });
+        var rmBtn = $("btn-admin-edit-photo-remove");
+        if (rmBtn) rmBtn.addEventListener("click", function () {
+          editPhotoFile = null;
+          editPhotoRemoved = true;
+          if (photoInput) photoInput.value = "";
+          var pv = $("admin-edit-photo-preview");
+          if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
+          rmBtn.hidden = true;
+        });
         var ta = $("admin-edit-text");
         if (ta) ta.focus();
       }
@@ -3846,17 +4270,36 @@
         if (!text) { toast("글을 먼저 적어 주세요."); return; }
         var f = fb();
         if (!f) { toast("연결을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
-        f.db.collection("feedPosts").doc(id).update({ text: text, updatedAt: serverTs() }).then(function () {
-          igFeedCache = null;
-          toast("수정했어요.");
-          loadAdminPosts();
-        }).catch(function (e) {
-          if (e && e.code === "permission-denied") {
-            toast("글쓰기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
-          } else {
-            toast("수정에 실패했어요. 다시 시도해 주세요.");
-          }
-        });
+        var s = adminEditSettings();
+        function doUpdate(photoUrl) {
+          var data = { text: text, align: s.align, fontSize: s.fontSize, cardStyle: s.cardStyle, cardSize: s.cardSize, font: s.font, updatedAt: serverTs() };
+          if (photoUrl !== undefined) data.photoUrl = photoUrl;
+          f.db.collection("feedPosts").doc(id).update(data).then(function () {
+            igFeedCache = null;
+            toast("수정했어요.");
+            loadAdminPosts();
+          }).catch(function (e) {
+            if (e && e.code === "permission-denied") {
+              toast("글쓰기 권한이 없어요. 구글 로그인 후 다시 시도해 주세요.");
+            } else {
+              toast("수정에 실패했어요. 다시 시도해 주세요.");
+            }
+          });
+        }
+        if (editPhotoFile) {
+          if (!f.storage) { toast("사진 저장을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+          f.storage.ref("feedPhotos/" + id + ".jpg").put(editPhotoFile).then(function (snap) {
+            return snap.ref.getDownloadURL();
+          }).then(function (url) {
+            doUpdate(url);
+          }).catch(function () {
+            toast("사진 올리기에 실패했어요. 다시 시도해 주세요.");
+          });
+        } else if (editPhotoRemoved) {
+          doUpdate("");
+        } else {
+          doUpdate(undefined);
+        }
       }
       function deleteAdminPost(id) {
         if (!id) return;
@@ -3901,6 +4344,43 @@
       $("btn-admin-pw").addEventListener("click", checkAdminPassword);
       $("admin-pw").addEventListener("keydown", function (ev) { if (ev.key === "Enter") checkAdminPassword(); });
       $("btn-admin-upload").addEventListener("click", onAdminTextPost);
+      /* 관리자 새 글 폼 (v44): 사진 선택·설정 칸·미리보기 */
+      var adminPhotoBtn = $("btn-admin-photo");
+      if (adminPhotoBtn) adminPhotoBtn.addEventListener("click", function () { var inp = $("admin-photo-input"); if (inp) inp.click(); });
+      var adminPhotoInput = $("admin-photo-input");
+      if (adminPhotoInput) adminPhotoInput.addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (!pickPhotoFile(file, ev.target)) return;
+        resizePhotoFile(file).then(function (blob) {
+          adminPhotoFile = blob;
+          showPhotoPreview($("admin-photo-preview"), blob);
+          var rm = $("btn-admin-photo-remove");
+          if (rm) rm.hidden = false;
+          updateAdminPreview();
+        });
+      });
+      var adminPhotoRemove = $("btn-admin-photo-remove");
+      if (adminPhotoRemove) adminPhotoRemove.addEventListener("click", function () {
+        adminPhotoFile = null;
+        if (adminPhotoInput) adminPhotoInput.value = "";
+        var pv = $("admin-photo-preview");
+        if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
+        adminPhotoRemove.hidden = true;
+        updateAdminPreview();
+      });
+      bindSeg("admin-align-seg");
+      bindSeg("admin-size-seg");
+      bindSeg("admin-style-seg");
+      bindSeg("admin-font-seg");
+      var adminSizeRange = $("admin-size-range");
+      if (adminSizeRange) adminSizeRange.addEventListener("input", function () {
+        var val = $("admin-size-val");
+        if (val) val.textContent = adminSizeRange.value + "%";
+        updateAdminPreview();
+      });
+      var adminTextInput = $("admin-text");
+      if (adminTextInput) adminTextInput.addEventListener("input", updateAdminPreview);
       var adminListEl = $("admin-post-list");
       if (adminListEl) adminListEl.addEventListener("click", function (ev) {
         var eb = ev.target && ev.target.closest ? ev.target.closest("[data-edit-id]") : null;
