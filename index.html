@@ -224,8 +224,8 @@
       }
       .lobby-nav > :first-child { border-left: 0; }
       .lobby-nav button:active, .lobby-nav a:active { background: var(--accent-soft); }
-      /* 인스타그램 소식 카드 (v36, 캐러셀 v37): 로비 탭 레이어(z-index 1)보다 위에 둬서 링크가 눌려요.
-         로비는 100dvh 고정이라 피드 카드가 남은 공간을 채우고 사진은 크게 보여줘요(v38). */
+      /* 오늘의 묵상 카드 (v39: 글 중심): 로비 탭 레이어(z-index 1)보다 위에 둬서 링크가 눌려요.
+         로비는 100dvh 고정이라 피드 카드가 남은 공간을 채우고 글 카드가 크게 보여줘요(v39). */
       .lobby-nav { flex-shrink: 0; }
       .ig-card {
         position: relative; z-index: 3; flex-shrink: 0;
@@ -237,15 +237,23 @@
       .ig-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
       .ig-card-title { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0; }
       .ig-card-sub { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-      /* 캐러셀(v37): 가로 스크롤 스냅으로 옆으로 넘겨 봐요. 카드 높이는 200px 안팎으로 묶어요. */
+      /* 캐러셀: 가로 스크롤 스냅으로 옆으로 넘겨 봐요. 글 카드는 로비 남은 공간을 채워요(v39). */
       .ig-carousel { display: flex; gap: 10px; margin: 10px -16px 0; padding: 2px 16px 8px;
         overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch; scrollbar-width: thin; touch-action: pan-x; }
       .ig-post { flex: 0 0 78%; max-width: 260px; scroll-snap-align: start;
         border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
         background: var(--card); text-decoration: none; display: block; }
-      .ig-post img { display: block; width: 100%; height: 140px; object-fit: cover; background: var(--line);
-        -webkit-user-drag: none; user-select: none; }
+      /* 글 카드 (v39): 글 길이에 따라 글자 크기를 자동 조절해요. 짧으면 크게, 길면 작게.
+         카드 높이는 캐러셀이 채우고, 글은 가운데 정렬해요. 귀여운 Jua 폰트예요. */
+      .feed-text-card { justify-content: center; align-items: center; text-align: center; padding: 28px 22px; }
+      .feed-text { margin: 0; font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        line-height: 1.6; word-break: keep-all; overflow-wrap: break-word;
+        display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+      .feed-text-xl { font-size: 30px; }
+      .feed-text-lg { font-size: 24px; }
+      .feed-text-md { font-size: 19px; }
+      .feed-text-sm { font-size: 16px; }
       .ig-post-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding: 8px 10px 10px; }
       .ig-post-empty { display: flex; align-items: center; min-height: 140px; }
@@ -260,7 +268,7 @@
       .lobby-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 4px; flex-shrink: 0; }
       .lobby-header .qt-logo { flex-direction: row; align-items: center; gap: 8px; }
       .lobby-header .qt-logo .qt-mark { width: 34px; }
-      .lobby-header .qt-logo .qt-word { font-size: 24px; margin-top: 0; letter-spacing: -0.03em; }
+      .lobby-header .qt-logo .qt-word { font-family: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 24px; margin-top: 0; letter-spacing: -0.03em; }
       .lobby-header .qt-logo .qt-tag { display: none; }
       .lobby-header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
       .lobby-header .lobby-date { font-size: 12px; color: var(--muted); padding: 0; }
@@ -268,11 +276,10 @@
       .lobby-header .lobby-auth .auth-note { display: none; }
       .lobby-header .lobby-install-row { flex-basis: auto; }
       .lobby-header .btn-login { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
-      /* 피드 카드가 로비 남은 공간을 채우고 사진은 가로 거의 꽉 차게 크게 보여줘요. */
+      /* 피드 카드가 로비 남은 공간을 채우고 글 카드가 가로 거의 꽉 차게 크게 보여줘요. */
       .lobby-ui .ig-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 10px 0 12px; }
       .ig-carousel { flex: 1 1 auto; min-height: 0; align-items: stretch; }
       .ig-post { flex: 0 0 96%; max-width: none; display: flex; flex-direction: column; }
-      .ig-post img { height: clamp(240px, 46dvh, 420px); flex-shrink: 0; }
       /* 관리자 피드 (v38) */
       .lobby-ui .qt-logo { pointer-events: auto; cursor: pointer; }
       .admin-uid { font-size: 14px; font-weight: 700; word-break: break-all; background: var(--card-tint); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
@@ -593,6 +600,9 @@
       .auth-note { font-size: 12.5px; color: var(--muted); font-weight: 600; }
       .auth-hint { flex-basis: 100%; font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 2px 0 0; line-height: 1.5; }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
   </head>
   <body>
     <div class="app">
@@ -613,14 +623,12 @@
               </div>
             </header>
             <p class="today-passage" id="home-today-passage" hidden></p>
-            <div class="ig-card" aria-label="인스타그램 소식">
+            <div class="ig-card" aria-label="오늘의 묵상">
               <div class="ig-card-head">
-                <p class="ig-card-title">인스타그램 소식</p>
-                <span class="ig-card-sub">@Reformed._</span>
+                <p class="ig-card-title">오늘의 묵상</p>
               </div>
-              <div class="ig-carousel" id="ig-carousel" aria-label="인스타그램 최신 글"></div>
+              <div class="ig-carousel" id="ig-carousel" aria-label="오늘의 묵상"></div>
               <p class="ig-hint">옆으로 넘겨보세요</p>
-              <a class="ig-fallback" href="https://www.instagram.com/Reformed._/" target="_blank" rel="noopener noreferrer">인스타그램에서 보기 ↗</a>
             </div>
             <nav class="lobby-nav" aria-label="주요 메뉴">
               <button type="button" id="btn-go-community">공동체</button>
@@ -635,8 +643,8 @@
         <!-- 관리자 피드 (v38): 비밀루트(헤더 로고 5번 누르기)로만 들어와요. -->
         <section class="view" id="view-admin">
           <p class="steps-label">관리자 · 피드 관리</p>
-          <h1 class="page-title">인스타그램 피드 관리</h1>
-          <p class="sub">로비에 보이는 최신 글을 직접 올리고 지울 수 있어요. 사진은 한 번에 최대 10장까지 올릴 수 있어요.</p>
+          <h1 class="page-title">오늘의 묵상 관리</h1>
+          <p class="sub">로비에 보이는 글을 직접 올리고 지울 수 있어요.</p>
           <div class="btn-row"><button class="btn btn-ghost" id="btn-admin-home" type="button">← 로비로 돌아가기</button></div>
 
           <div class="card" id="admin-pw-box" style="margin-top:16px;">
@@ -657,12 +665,8 @@
             </div>
             <div class="card" style="margin-top:16px;">
               <h2 class="section-title">새 글 올리기</h2>
-              <label class="field-label" for="admin-photo">사진 (최대 10장)</label>
-              <input id="admin-photo" type="file" accept="image/*" multiple>
-              <label class="field-label" for="admin-caption" style="margin-top:12px;">글 내용</label>
-              <textarea id="admin-caption" rows="3" placeholder="사진과 함께 보일 글을 적어 주세요."></textarea>
-              <label class="field-label" for="admin-permalink" style="margin-top:12px;">인스타그램 링크 (선택)</label>
-              <input id="admin-permalink" type="url" inputmode="url" placeholder="https://www.instagram.com/p/...">
+              <label class="field-label" for="admin-text">글 내용</label>
+              <textarea id="admin-text" rows="4" placeholder="로비 피드에 보일 글을 적어 주세요."></textarea>
               <div class="btn-row"><button class="btn btn-primary" id="btn-admin-upload" type="button">피드에 올리기</button></div>
               <p class="sub admin-status" id="admin-upload-status"></p>
             </div>
@@ -925,7 +929,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
     <script>
       window.FB = null;
       window.FBReady = (function () {
@@ -947,7 +950,6 @@
             app: fbApp,
             auth: firebase.auth(),
             db: firebase.firestore(),
-            storage: (function () { try { return firebase.storage(); } catch (e) { return null; } })(),
             firebase: firebase,
             provider: new firebase.auth.GoogleAuthProvider()
           };
@@ -2333,56 +2335,50 @@
       var currentCommunityId = null;
       var openCommentsId = null;
 
-      /* ================= 인스타그램 최신 글 (v38) =================
-         API 길은 막혀서 예전 JSON 파일은 더는 쓰지 않아요.
-         이제 Firestore feedPosts에서 읽어요. 한 글에 사진이 여러 장이면
-         images 배열을 펼쳐서 사진마다 슬라이드 하나씩 보여줘요.
-         글(caption)은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요. */
+      /* ================= 오늘의 묵상 (v39) =================
+         관리자가 직접 올린 글(text)을 Firestore feedPosts에서 읽어요.
+         사진은 없어요. 글 길이에 따라 글자 크기를 자동 조절해요
+         (짧으면 크게, 길면 작게). 글은 외부에서 온 글이니 esc()로 이스케이프해서 넣어요. */
       var igFeedCache = null;
       var igFeedLoading = false;
-      function feedPostsToSlides(posts) {
-        var slides = [];
-        (Array.isArray(posts) ? posts : []).forEach(function (p) {
-          if (!p) return;
-          var imgs = (Array.isArray(p.images) && p.images.length) ? p.images : (p.imageUrl ? [p.imageUrl] : []);
-          imgs.forEach(function (u) {
-            if (u) slides.push({ imageUrl: u, caption: p.caption || "", permalink: p.permalink || "" });
-          });
-        });
-        return slides;
+      function feedTextSizeClass(text) {
+        var len = String(text || "").length;
+        if (len <= 20) return "feed-text-xl";
+        if (len <= 60) return "feed-text-lg";
+        if (len <= 140) return "feed-text-md";
+        return "feed-text-sm";
       }
-      function loadInstagramFeed() {
-        if (igFeedCache) { renderInstagramFeed(igFeedCache); return; }
+      function loadCheongmaeFeed() {
+        if (igFeedCache) { renderCheongmaeFeed(igFeedCache); return; }
         if (igFeedLoading) return;
         var box = $("ig-carousel");
         if (!box) return;
         var f = fb();
-        if (!f) { renderInstagramFeed(null); return; }
+        if (!f) { renderCheongmaeFeed(null); return; }
         igFeedLoading = true;
         f.db.collection("feedPosts").orderBy("createdAt", "desc").limit(12).get()
           .then(function (snap) {
             igFeedLoading = false;
             var posts = snap.docs.map(function (d) { return d.data() || {}; });
             igFeedCache = posts;
-            renderInstagramFeed(posts);
+            renderCheongmaeFeed(posts);
           })
-          .catch(function () { igFeedLoading = false; renderInstagramFeed(null); });
+          .catch(function () { igFeedLoading = false; renderCheongmaeFeed(null); });
       }
-      function renderInstagramFeed(data) {
+      function renderCheongmaeFeed(data) {
         var box = $("ig-carousel");
         if (!box) return;
-        var slides = feedPostsToSlides(data).slice(0, 12);
-        if (!slides.length) {
-          box.innerHTML = '<a class="ig-post ig-post-empty" href="https://www.instagram.com/Reformed._/" target="_blank" rel="noopener noreferrer">'
-            + '<span class="ig-post-cap">인스타그램에서 최신 소식을 확인해 보세요.</span></a>';
+        var posts = (Array.isArray(data) ? data : []).filter(function (p) {
+          return p && String(p.text || "").trim();
+        });
+        if (!posts.length) {
+          box.innerHTML = '<div class="ig-post ig-post-empty">'
+            + '<span class="ig-post-cap">아직 오늘의 묵상이 없어요.</span></div>';
           return;
         }
-        box.innerHTML = slides.map(function (p) {
-          var cap = String(p.caption || "").split("\n")[0].trim() || "인스타그램 게시물";
-          var href = p.permalink ? esc(p.permalink) : "https://www.instagram.com/Reformed._/";
-          return '<a class="ig-post" href="' + href + '" target="_blank" rel="noopener noreferrer">'
-            + '<img src="' + esc(p.imageUrl) + '" alt="' + esc(cap) + '" loading="lazy" draggable="false">'
-            + '<p class="ig-post-cap">' + esc(cap) + '</p></a>';
+        box.innerHTML = posts.slice(0, 12).map(function (p) {
+          var text = String(p.text || "").trim();
+          return '<div class="ig-post feed-text-card"><p class="feed-text ' + feedTextSizeClass(text) + '">' + esc(text) + '</p></div>';
         }).join("");
       }
 
@@ -2391,8 +2387,8 @@
         $("home-date").textContent = fullDateLabel(new Date());
         applyTodayPassageToHome();
         renderAuthUI();
-        /* 인스타그램 최신 글(v37): 앱 로드 시 한 번만 가져와요. 실패해도 앱은 그대로 돌아가요. */
-        loadInstagramFeed();
+        /* 오늘의 묵상(v39): 앱 로드 시 한 번만 가져와요. 실패해도 앱은 그대로 돌아가요. */
+        loadCheongmaeFeed();
       }
 
       /* ================= 나만의 말씀숲 =================
@@ -3625,15 +3621,14 @@
         });
       }
 
-      /* ================= 관리자 피드 (v38) =================
+      /* ================= 관리자 피드 (v39: 글 중심) =================
          비밀루트: 헤더 로고(청매묵상 워드마크)를 3초 안에 5번 누르면 관리자 화면이 떠요.
+         사진 업로드는 없어요. 글(text)만 Firestore feedPosts에 저장해요.
          솔직한 한계: 아래 비밀번호는 정적 파일 안에 그대로 들어 있어서, 파일을 읽으면
-         누구나 찾을 수 있어요. 진짜 글쓰기 잠금은 Firestore/Storage 규칙의 관리자 UID예요.
+         누구나 찾을 수 있어요. 진짜 글쓰기 잠금은 Firestore 규칙의 관리자 UID예요.
          비밀번호는 우연히 들어오는 것을 막는 문지기일 뿐이에요. */
-      var ADMIN_PASSWORD = "칼빈123";
-      var ADMIN_UPLOAD_MAX = 10;
+      var ADMIN_PASSWORD = "zkfqls123";
       var adminUnlocked = false;
-      var adminPostPaths = {};
       function renderAdmin() {
         if (currentView !== "admin") return;
         var pwBox = $("admin-pw-box");
@@ -3679,76 +3674,42 @@
         list.innerHTML = '<p class="sub">불러오는 중이에요…</p>';
         f.db.collection("feedPosts").orderBy("createdAt", "desc").limit(50).get().then(function (snap) {
           if (snap.empty) { list.innerHTML = '<p class="sub">아직 올린 글이 없어요.</p>'; return; }
-          adminPostPaths = {};
           list.innerHTML = snap.docs.map(function (doc) {
             var data = doc.data() || {};
-            var imgs = (Array.isArray(data.images) && data.images.length) ? data.images : (data.imageUrl ? [data.imageUrl] : []);
-            var paths = Array.isArray(data.storagePaths) ? data.storagePaths : (data.storagePath ? [data.storagePath] : []);
-            adminPostPaths[doc.id] = paths;
-            var cap = String(data.caption || "").trim() || "(글 내용 없음)";
+            var text = String(data.text || "").trim() || "(빈 글)";
             var dateStr = "";
             try { dateStr = fullDateLabel(new Date(tsToMs(data.createdAt))); } catch (e) { dateStr = ""; }
-            var thumb = imgs.length ? '<img src="' + esc(imgs[0]) + '" alt="">' : "";
-            return '<div class="admin-post">' + thumb
-              + '<div class="admin-post-body"><p class="admin-post-cap">' + esc(cap) + '</p>'
-              + '<p class="admin-post-date">' + esc(dateStr) + (imgs.length > 1 ? " · 사진 " + imgs.length + "장" : "") + '</p>'
+            return '<div class="admin-post"><div class="admin-post-body"><p class="admin-post-cap">' + esc(text) + '</p>'
+              + '<p class="admin-post-date">' + esc(dateStr) + '</p>'
               + '<button type="button" class="btn btn-ghost" data-delete-id="' + esc(doc.id) + '">삭제</button></div></div>';
           }).join("");
         }).catch(function () {
           list.innerHTML = '<p class="sub">글 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>';
         });
       }
-      function onAdminUploadClick() {
+      function onAdminTextPost() {
         var f = fb();
         var statusEl = $("admin-upload-status");
         function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
         if (!FBUser) { toast("구글 로그인을 먼저 해 주세요."); return; }
-        if (!f || !f.storage) {
-          setStatus("파이어베이스 Storage가 아직 안 켜져 있어요. Firebase 콘솔에서 Storage를 켜고 다시 시도해 주세요.");
-          toast("Storage를 켜주세요.");
-          return;
-        }
-        var input = $("admin-photo");
-        var files = (input && input.files) ? Array.prototype.slice.call(input.files) : [];
-        if (!files.length) { toast("사진을 먼저 선택해 주세요."); return; }
-        if (files.length > ADMIN_UPLOAD_MAX) {
-          toast("사진은 한 번에 최대 10장까지예요. 처음 10장만 올릴게요.");
-          files = files.slice(0, ADMIN_UPLOAD_MAX);
-        }
-        var caption = ($("admin-caption").value || "").trim();
-        var permalink = ($("admin-permalink").value || "").trim();
+        if (!f) { toast("연결을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+        var text = ($("admin-text").value || "").trim();
+        if (!text) { toast("글을 먼저 적어 주세요."); return; }
         var btn = $("btn-admin-upload");
         btn.disabled = true;
-        setStatus("사진 " + files.length + "장을 올리는 중이에요…");
-        var uid = FBUser.uid;
-        var uploads = files.map(function (file) {
-          var path = "feedPosts/" + uid + "/" + Date.now() + "_" + Math.floor(Math.random() * 100000) + "_" + file.name;
-          return f.storage.ref(path).put(file).then(function (snap) {
-            return snap.ref.getDownloadURL().then(function (url) { return { url: url, path: path }; });
-          });
-        });
-        Promise.all(uploads).then(function (done) {
-          return f.db.collection("feedPosts").add({
-            images: done.map(function (d) { return d.url; }),
-            storagePaths: done.map(function (d) { return d.path; }),
-            caption: caption,
-            permalink: permalink,
-            createdAt: serverTs(),
-            authorUid: uid
-          });
+        setStatus("올리는 중이에요…");
+        f.db.collection("feedPosts").add({
+          text: text,
+          createdAt: serverTs(),
+          authorUid: FBUser.uid
         }).then(function () {
           igFeedCache = null;
-          if (input) input.value = "";
-          $("admin-caption").value = "";
-          $("admin-permalink").value = "";
+          $("admin-text").value = "";
           setStatus("피드에 올렸어요.");
           toast("피드에 올렸어요.");
           loadAdminPosts();
         }).catch(function (e) {
-          var code = (e && e.code) || "";
-          if (code.indexOf("storage/") === 0) {
-            setStatus("파이어베이스 Storage가 아직 안 켜져 있어요. Firebase 콘솔에서 Storage를 켜고 다시 시도해 주세요.");
-          } else if (code === "permission-denied") {
+          if (e && e.code === "permission-denied") {
             setStatus("글쓰기 권한이 없어요. 관리자 UID 규칙을 확인해 주세요.");
           } else {
             setStatus("올리기에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
@@ -3758,17 +3719,10 @@
       }
       function deleteAdminPost(id) {
         if (!id) return;
-        if (!window.confirm("이 글을 피드에서 삭제할까요? 사진도 함께 지워져요.")) return;
+        if (!window.confirm("이 글을 피드에서 삭제할까요?")) return;
         var f = fb();
         if (!f || !FBUser) { toast("로그인을 먼저 해 주세요."); return; }
-        var paths = adminPostPaths[id] || [];
         f.db.collection("feedPosts").doc(id).delete().then(function () {
-          var dels = paths.map(function (p) {
-            if (!f.storage) return Promise.resolve();
-            return f.storage.ref(p).delete().catch(function () {});
-          });
-          return Promise.all(dels);
-        }).then(function () {
           igFeedCache = null;
           toast("삭제했어요.");
           loadAdminPosts();
@@ -3805,7 +3759,7 @@
       $("btn-admin-home").addEventListener("click", function () { goBack("home"); });
       $("btn-admin-pw").addEventListener("click", checkAdminPassword);
       $("admin-pw").addEventListener("keydown", function (ev) { if (ev.key === "Enter") checkAdminPassword(); });
-      $("btn-admin-upload").addEventListener("click", onAdminUploadClick);
+      $("btn-admin-upload").addEventListener("click", onAdminTextPost);
       wireLoginButtons($("view-admin"));
       var adminListEl = $("admin-post-list");
       if (adminListEl) adminListEl.addEventListener("click", function (ev) {
