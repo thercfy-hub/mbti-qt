@@ -2520,6 +2520,10 @@
       /* 긴 글 페이지 나누기 (v43): 한 장에 약 120자 내외, 문장 단위로 나눠요.
          마침표·물음표·느낌표·말줄임표 뒤나 문단 경계에서 나누고, 단어 중간에서는 자르지 않아요.
          문장 하나가 120자를 넘으면 띄어쓰기 경계에서 나눠요(띄어쓰기가 없으면 어쩔 수 없이 자름).
+         (v44 줄바꿈) 엔터로 나눈 줄바꿈을 그대로 살려요. 빈 줄(엔터 두 번)도
+         버리지 않고 "\n\n"으로 남겨서 카드에 빈 줄이 보여요. 페이지가 찰 때는
+         문단/줄 경계에서 나누는 걸 우선하고, 새 페이지 첫 줄이 빈 줄로 시작하지 않게
+         페이지 경계에 걸린 개행은 정리해요(글 중간 빈 줄은 그대로 둠).
          렌더링만 나누는 거라 관리자 패널의 입력·수정·삭제는 글 전체를 대상으로 그대로 동작해요. */
       var FEED_PAGE_LEN = 120;
       function splitFeedText(text) {
@@ -2527,21 +2531,34 @@
         if (!t) return [""];
         var units = [];
         var paras = t.split(/\n/);
+        var blankRun = 0; /* 앞 문단 뒤에 이어진 빈 줄 개수 */
         for (var pi = 0; pi < paras.length; pi++) {
           var p = paras[pi].trim();
-          if (!p) continue;
+          if (!p) { blankRun++; continue; }
+          /* 이 문단 앞에 있던 줄바꿈 개수: 문단 사이 \n 1개 + 빈 줄 개수.
+             (v44 줄바꿈) 예: "A\n\nB"면 B 앞에 \n 2개 → 빈 줄 하나가 살아요.
+             첫 문단은 앞에 줄바꿈이 없어요. */
+          var br = units.length === 0 ? 0 : blankRun + 1;
+          blankRun = 0;
           var sens = p.match(/[^.!?…。]+(?:[.!?…。]+["'”’)\]]*|$)/g) || [p];
           for (var si = 0; si < sens.length; si++) {
             var s = sens[si].trim();
-            if (s) units.push({ s: s, br: si === 0 && units.length > 0 });
+            if (s) units.push({ s: s, br: si === 0 ? br : 0 });
           }
         }
         if (!units.length) return [t];
         var pages = [];
         var page = "";
         function pushPage() { if (page) { pages.push(page); page = ""; } }
+        function sepFor(br) {
+          if (br <= 0) return " ";
+          var sep = "";
+          for (var i = 0; i < br; i++) sep += "\n";
+          return sep;
+        }
         for (var ui = 0; ui < units.length; ui++) {
           var u = units[ui].s;
+          var br = units[ui].br;
           if (u.length > FEED_PAGE_LEN) {
             pushPage();
             var rest = u;
@@ -2554,7 +2571,7 @@
             page = rest;
             continue;
           }
-          var sep = page ? (units[ui].br ? "\n" : " ") : "";
+          var sep = page ? sepFor(br) : "";
           if (page && page.length + sep.length + u.length > FEED_PAGE_LEN) {
             pushPage();
             page = u;
