@@ -224,6 +224,27 @@
       }
       .lobby-nav > :first-child { border-left: 0; }
       .lobby-nav button:active, .lobby-nav a:active { background: var(--accent-soft); }
+      /* 인스타그램 소식 카드 (v36): 로비 탭 레이어(z-index 1)보다 위에 둬서 링크가 눌려요.
+         로비는 100dvh 고정 + overflow hidden이라 임베드 영역은 내부 스크롤로 높이를 묶어요. */
+      .lobby-nav { flex-shrink: 0; }
+      .ig-card {
+        position: relative; z-index: 3; flex-shrink: 0;
+        margin: 12px 0; background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+        pointer-events: auto; text-align: left;
+      }
+      .lobby-ui .ig-card { pointer-events: auto; }
+      .ig-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .ig-card-title { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0; }
+      .ig-card-sub { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+      /* 임베드 영역은 카드 좌우 끝까지 넓혀서(390px 화면에서 iframe 약 354px) 인스타그램 최소 너비 326px을 넘겨요. */
+      .ig-embed { margin: 10px -16px 0; max-height: 200px; overflow-y: auto; border-radius: 12px; }
+      .ig-embed .instagram-media { min-width: 0 !important; max-width: 100% !important; }
+      .ig-fallback {
+        display: block; margin-top: 10px; font-size: 14px; font-weight: 800;
+        color: var(--accent-ink); text-decoration: none;
+      }
+      .ig-fallback:active { text-decoration: underline; }
       .hero-card { padding: 26px 22px; }
       .hero-card .qt-title { font-size: 25px; font-weight: 800; line-height: 1.35; margin: 14px 0 8px; letter-spacing: -0.02em; }
       .hero-card .verse-one { color: var(--ink-2); font-size: 15.5px; margin: 0 0 22px; }
@@ -531,6 +552,7 @@
       .auth-note { font-size: 12.5px; color: var(--muted); font-weight: 600; }
       .auth-hint { flex-basis: 100%; font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 2px 0 0; line-height: 1.5; }
     </style>
+    <script async src="//www.instagram.com/embed.js"></script>
   </head>
   <body>
     <div class="app">
@@ -550,6 +572,16 @@
                 <span class="qt-word" aria-hidden="true">청매묵상</span>
                 <span class="qt-tag" aria-hidden="true">매일 심는 말씀이 마음에 자라 열매가 돼요</span>
               </div>
+            </div>
+            <div class="ig-card" aria-label="인스타그램 소식">
+              <div class="ig-card-head">
+                <p class="ig-card-title">인스타그램 소식</p>
+                <span class="ig-card-sub">@Reformed._</span>
+              </div>
+              <div class="ig-embed">
+                <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/Reformed._/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);"><div style="padding:16px;"><a href="https://www.instagram.com/Reformed._/" style="background:#FFFFFF; line-height:0; padding:0 0; text-align:center; text-decoration:none; width:100%;" target="_blank" rel="noopener noreferrer">Reformed._ 인스타그램에서 보기</a></div></blockquote>
+              </div>
+              <a class="ig-fallback" href="https://www.instagram.com/Reformed._/" target="_blank" rel="noopener noreferrer">인스타그램에서 보기 ↗</a>
             </div>
             <nav class="lobby-nav" aria-label="주요 메뉴">
               <button type="button" id="btn-go-community">공동체</button>
@@ -2222,6 +2254,8 @@
         $("home-date").textContent = fullDateLabel(new Date());
         applyTodayPassageToHome();
         renderAuthUI();
+        /* 인스타그램 임베드(v36): 로비로 돌아올 때마다 다시 그려요. embed.js가 아직 안 왔으면 아무것도 안 해요. */
+        if (window.instgrm && window.instgrm.Embeds) { try { window.instgrm.Embeds.process(); } catch (e) {} }
       }
 
       /* ================= 나만의 말씀숲 =================
