@@ -738,7 +738,7 @@
         <section class="view" id="view-admin">
           <p class="steps-label">관리자 · 피드 관리</p>
           <h1 class="page-title">오늘의 묵상 관리</h1>
-          <p class="sub">로비에 보이는 글을 직접 올리고 지울 수 있어요.</p>
+          <p class="sub">로비에 보이는 글을 직접 올리고 지울 수 있어요. (사진 기본값 v3)</p>
           <div class="btn-row"><button class="btn btn-ghost" id="btn-admin-home" type="button">← 로비로 돌아가기</button></div>
 
           </div>
@@ -3945,6 +3945,37 @@
          비밀번호 단계는 없앴어요(사용자 요청). 로고 5번 누르면 바로 관리자 화면이에요.
          글쓰기·수정·삭제는 구글 로그인만으로 할 수 있어요(Firestore 규칙 기준). */
       var adminLatestPhotoUrl = "";
+      /* 마지막으로 쓴 사진을 이 기기에도 기억해요. 방금 올린 글은 서버 시각이
+         확정되기 전이라 목록 정렬에서 뒤로 밀릴 수 있어, 그때도 직전 사진이
+         그대로 이어지게 하기 위해서예요. */
+      var ADMIN_LAST_PHOTO_KEY = "cheongmae-admin-last-photo";
+      function rememberAdminPhoto(url, atMs) {
+        if (!url) return;
+        adminLatestPhotoUrl = url;
+        try { localStorage.setItem(ADMIN_LAST_PHOTO_KEY, JSON.stringify({ url: url, at: atMs || Date.now() })); } catch (e) {}
+      }
+      function recalledAdminPhoto() {
+        try {
+          var raw = localStorage.getItem(ADMIN_LAST_PHOTO_KEY);
+          if (!raw) return null;
+          var o = JSON.parse(raw);
+          return (o && o.url) ? o : null;
+        } catch (e) { return null; }
+      }
+      (function () { var r = recalledAdminPhoto(); if (r) adminLatestPhotoUrl = r.url; })();
+      /* 글 목록에서 가장 최근 사진을 골라요. 서버 시각이 아직 확정 안 된 글
+         (createdAt이 비어 있는 방금 올린 글)은 가장 최근으로 취급해요. */
+      function latestPhotoFromDocs(docs) {
+        var best = null;
+        for (var i = 0; i < docs.length; i++) {
+          var data = docs[i].data() || {};
+          var lp = feedPostSettings(data).photoUrl;
+          if (!lp) continue;
+          var ms = data.createdAt ? tsToMs(data.createdAt) : Infinity;
+          if (!best || ms > best.ms) best = { url: lp, ms: ms };
+        }
+        return best;
+      }
       var adminPhotoRemoved = false;
       var adminPostTexts = {};
       var adminPostData = {};
@@ -3978,10 +4009,12 @@
           if (snap.empty) { list.innerHTML = '<p class="sub">아직 올린 글이 없어요.</p>'; return; }
           adminPostTexts = {};
           adminPostData = {};
-          adminLatestPhotoUrl = "";
-          for (var li = 0; li < snap.docs.length; li++) {
-            var lp = feedPostSettings(snap.docs[li].data() || {}).photoUrl;
-            if (lp) { adminLatestPhotoUrl = lp; break; }
+          var latestLoaded = latestPhotoFromDocs(snap.docs);
+          var recalled = recalledAdminPhoto();
+          if (latestLoaded && (!recalled || latestLoaded.ms >= (recalled.at || 0))) {
+            rememberAdminPhoto(latestLoaded.url, isFinite(latestLoaded.ms) ? latestLoaded.ms : Date.now());
+          } else if (recalled) {
+            adminLatestPhotoUrl = recalled.url;
           }
           refreshAdminPhotoPreview();
           list.innerHTML = snap.docs.map(function (doc) {
@@ -4059,6 +4092,7 @@
       }
       /* 사진을 안 올렸으면 가장 최근 글 사진을 미리보기에 보여줘요. */
       function refreshAdminPhotoPreview() {
+        try { updateAdminPreview(); } catch (e) {}
         var pv = $("admin-photo-preview");
         var rm = $("btn-admin-photo-remove");
         var note = $("admin-photo-note");
@@ -4167,6 +4201,14 @@
         card.style.minHeight = Math.round(160 * s.cardHeight / 100) + "px";
         card.style.fontSize = s.fontSize === "small" ? "13px" : (s.fontSize === "large" ? "17px" : "15px");
         card.innerHTML = esc(show) + "<small>" + esc(fullDateLabel(new Date())) + " · 1/1</small>";
+        var pvPhoto = adminPhotoDataUrl || (!adminPhotoRemoved ? adminLatestPhotoUrl : "");
+        if (pvPhoto) {
+          card.style.backgroundImage = "linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.82)), url(\"" + pvPhoto + "\")";
+          card.style.backgroundSize = "cover";
+          card.style.backgroundPosition = "center";
+        } else {
+          card.style.backgroundImage = "";
+        }
       }
       function onAdminTextPost() {
         var f = fb();
@@ -4198,7 +4240,7 @@
             authorUid: FBUser.uid
           }).then(function () {
             igFeedCache = null;
-            if (photoUrl) adminLatestPhotoUrl = photoUrl;
+            if (photoUrl) rememberAdminPhoto(photoUrl, Date.now());
             resetAdminForm();
             setStatus("피드에 올렸어요.");
             toast("피드에 올렸어요.");
@@ -4221,14 +4263,16 @@
              미리 들고 있던 최근 사진이 옛것일 수 있어요. 올리는 순간에
              가장 최근 글 사진을 다시 확인해서 써요. */
           f.db.collection("feedPosts").orderBy("createdAt", "desc").limit(50).get().then(function (snap) {
-            var latest = "";
-            for (var li = 0; li < snap.docs.length; li++) {
-              var lp = feedPostSettings(snap.docs[li].data() || {}).photoUrl;
-              if (lp) { latest = lp; break; }
-            }
-            saveDoc(latest || adminLatestPhotoUrl || "");
+            var latest = latestPhotoFromDocs(snap.docs);
+            var recalled = recalledAdminPhoto();
+            var chosen = "";
+            if (latest && recalled) chosen = latest.ms >= (recalled.at || 0) ? latest.url : recalled.url;
+            else if (latest) chosen = latest.url;
+            else if (recalled) chosen = recalled.url;
+            saveDoc(chosen || adminLatestPhotoUrl || "");
           }).catch(function () {
-            saveDoc(adminLatestPhotoUrl || "");
+            var recalled2 = recalledAdminPhoto();
+            saveDoc((recalled2 && recalled2.url) || adminLatestPhotoUrl || "");
           });
         }
       }
@@ -4613,7 +4657,7 @@
         window.FBReady.then(function () { setupFirebase(); });
       }
       window.addEventListener("fb-ready", function () { setupFirebase(); });
-      if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+      if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').then(function(r){ if (r && r.update) r.update(); }).catch(function(){}); }); }
     </script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 /* 청매묵상 서비스워커 — 오프라인에서도 앱이 열리게 캐시해요. */
-var CACHE = 'cheongmae-v31';
+var CACHE = 'cheongmae-v32';
 var CORE = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', function (e) {
   if (isNav) {
     // 내비게이션: 네트워크 우선, 실패하면 캐시
     e.respondWith(
-      fetch(e.request).then(function (res) {
+      fetch(e.request, { cache: 'no-cache' }).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
         return res;
