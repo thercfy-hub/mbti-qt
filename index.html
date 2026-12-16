@@ -741,18 +741,13 @@
           <p class="sub">로비에 보이는 글을 직접 올리고 지울 수 있어요.</p>
           <div class="btn-row"><button class="btn btn-ghost" id="btn-admin-home" type="button">← 로비로 돌아가기</button></div>
 
-          <div class="card" id="admin-pw-box" style="margin-top:16px;">
-            <h2 class="section-title">관리자 비밀번호</h2>
-            <p class="sub" style="font-size:14.5px;">로비 로고를 5번 눌러 들어왔어요. 관리자 비밀번호를 입력해 주세요.</p>
-            <label class="field-label" for="admin-pw">비밀번호</label>
-            <input id="admin-pw" type="password" autocomplete="off" placeholder="비밀번호 입력">
-            <div class="btn-row"><button class="btn btn-primary" id="btn-admin-pw" type="button">관리자 화면 열기</button></div>
           </div>
 
-          <div id="admin-panel" hidden>
+          <div id="admin-panel">
             <div class="card" style="margin-top:16px;">
               <h2 class="section-title">새 글 올리기</h2>
               <label class="field-label">배경 사진</label>
+              <p class="sub" id="admin-photo-note" style="font-size:13.5px; margin:2px 0 8px;">사진을 안 올리면 가장 최근 글의 사진이 그대로 올라가요.</p>
               <div class="admin-photo-box">
                 <img id="admin-photo-preview" alt="배경 사진 미리보기" hidden>
                 <button class="admin-photo-btn" id="btn-admin-photo" type="button">📷 사진 올리기 / 바꾸기</button>
@@ -3947,11 +3942,10 @@
          글(text)과 배경 사진(photoUrl)·정렬·글씨 크기·카드 종류·카드 크기·카드 높이를
          Firestore feedPosts에 저장해요. 사진은 작게 줄여서 base64로 글과 함께
          문서에 직접 저장해요(무료 요금제라 Firebase Storage를 안 써요).
-         솔직한 한계: 아래 비밀번호는 정적 파일 안에 그대로 들어 있어서, 파일을 읽으면
-         누구나 찾을 수 있어요. 글쓰기는 구글 로그인만으로 할 수 있어요.
-         비밀번호는 우연히 들어오는 것을 막는 문지기일 뿐이에요. */
-      var ADMIN_PASSWORD = "zkfqls123";
-      var adminUnlocked = false;
+         비밀번호 단계는 없앴어요(사용자 요청). 로고 5번 누르면 바로 관리자 화면이에요.
+         글쓰기·수정·삭제는 구글 로그인만으로 할 수 있어요(Firestore 규칙 기준). */
+      var adminLatestPhotoUrl = "";
+      var adminPhotoRemoved = false;
       var adminPostTexts = {};
       var adminPostData = {};
       var adminPhotoDataUrl = null;
@@ -3960,12 +3954,9 @@
       var editPhotoUrl = "";
       function renderAdmin() {
         if (currentView !== "admin") return;
-        var pwBox = $("admin-pw-box");
         var panel = $("admin-panel");
-        if (!pwBox || !panel) return;
-        pwBox.hidden = adminUnlocked;
-        panel.hidden = !adminUnlocked;
-        if (!adminUnlocked) return;
+        if (!panel) return;
+        panel.hidden = false;
         updateAdminPreview();
         var upBtn = $("btn-admin-upload");
         var statusEl = $("admin-upload-status");
@@ -3977,18 +3968,6 @@
         }
         loadAdminPosts();
       }
-      function checkAdminPassword() {
-        var input = $("admin-pw");
-        if (input && input.value === ADMIN_PASSWORD) {
-          adminUnlocked = true;
-          input.value = "";
-          renderAdmin();
-          toast("관리자 모드로 들어왔어요.");
-        } else {
-          toast("비밀번호가 틀렸어요. 다시 입력해 주세요.");
-          if (input) { input.value = ""; input.focus(); }
-        }
-      }
       function loadAdminPosts() {
         var list = $("admin-post-list");
         if (!list) return;
@@ -3999,6 +3978,12 @@
           if (snap.empty) { list.innerHTML = '<p class="sub">아직 올린 글이 없어요.</p>'; return; }
           adminPostTexts = {};
           adminPostData = {};
+          adminLatestPhotoUrl = "";
+          for (var li = 0; li < snap.docs.length; li++) {
+            var lp = feedPostSettings(snap.docs[li].data() || {}).photoUrl;
+            if (lp) { adminLatestPhotoUrl = lp; break; }
+          }
+          refreshAdminPhotoPreview();
           list.innerHTML = snap.docs.map(function (doc) {
             var data = doc.data() || {};
             var text = String(data.text || "").trim() || "(빈 글)";
@@ -4072,6 +4057,25 @@
           imgEl.hidden = false;
         } catch (e) {}
       }
+      /* 사진을 안 올렸으면 가장 최근 글 사진을 미리보기에 보여줘요. */
+      function refreshAdminPhotoPreview() {
+        var pv = $("admin-photo-preview");
+        var rm = $("btn-admin-photo-remove");
+        var note = $("admin-photo-note");
+        if (adminPhotoDataUrl) {
+          showPhotoPreview(pv, adminPhotoDataUrl);
+          if (rm) rm.hidden = false;
+          if (note) note.textContent = "새 사진을 골랐어요. 이 사진으로 올라가요.";
+        } else if (!adminPhotoRemoved && adminLatestPhotoUrl) {
+          showPhotoPreview(pv, adminLatestPhotoUrl);
+          if (rm) rm.hidden = false;
+          if (note) note.textContent = "사진을 안 올리면 가장 최근 글의 사진이 그대로 올라가요.";
+        } else {
+          if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
+          if (rm) rm.hidden = true;
+          if (note) note.textContent = adminPhotoRemoved ? "사진 없이 올라가요." : "사진을 안 올리면 가장 최근 글의 사진이 그대로 올라가요.";
+        }
+      }
       function bindSeg(segId) {
         var seg = $(segId);
         if (!seg) return;
@@ -4134,12 +4138,10 @@
         var ta = $("admin-text");
         if (ta) ta.value = "";
         adminPhotoDataUrl = null;
+        adminPhotoRemoved = false;
         var input = $("admin-photo-input");
         if (input) input.value = "";
-        var pv = $("admin-photo-preview");
-        if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
-        var rm = $("btn-admin-photo-remove");
-        if (rm) rm.hidden = true;
+        refreshAdminPhotoPreview();
         setSegValue("admin-align-seg", "data-align", "center");
         setSegValue("admin-size-seg", "data-fontsize", "medium");
         setSegValue("admin-style-seg", "data-cardstyle", "polaroid");
@@ -4178,8 +4180,9 @@
         var btn = $("btn-admin-upload");
         btn.disabled = true;
         setStatus("올리는 중이에요…");
-        /* (v45) 사진은 base64로 글과 함께 문서에 직접 저장해요(Storage 안 써요).
-           사진이 없으면 photoUrl은 빈 값이에요. */
+        /* 사진은 base64로 글과 함께 문서에 직접 저장해요(Storage 안 써요).
+           사진을 안 올렸으면 가장 최근 글의 사진을 그대로 써요.
+           "사진 없애기"를 눌렀으면 사진 없이 올려요. */
         var docRef = f.db.collection("feedPosts").doc();
         function saveDoc(photoUrl) {
           docRef.set({
@@ -4208,7 +4211,7 @@
             toast("올리기에 실패했어요.");
           }).then(function () { btn.disabled = false; });
         }
-        saveDoc(adminPhotoDataUrl || "");
+        saveDoc(adminPhotoDataUrl || (adminPhotoRemoved ? "" : adminLatestPhotoUrl) || "");
       }
       function startEditPost(id) {
         var list = $("admin-post-list");
@@ -4374,8 +4377,6 @@
         }
       });
       $("btn-admin-home").addEventListener("click", function () { goBack("home"); });
-      $("btn-admin-pw").addEventListener("click", checkAdminPassword);
-      $("admin-pw").addEventListener("keydown", function (ev) { if (ev.key === "Enter") checkAdminPassword(); });
       $("btn-admin-upload").addEventListener("click", onAdminTextPost);
       /* 관리자 새 글 폼 (v44): 사진 선택·설정 칸·미리보기 */
       var adminPhotoBtn = $("btn-admin-photo");
@@ -4392,19 +4393,17 @@
             return;
           }
           adminPhotoDataUrl = dataUrl;
-          showPhotoPreview($("admin-photo-preview"), dataUrl);
-          var rm = $("btn-admin-photo-remove");
-          if (rm) rm.hidden = false;
+          adminPhotoRemoved = false;
+          refreshAdminPhotoPreview();
           updateAdminPreview();
         });
       });
       var adminPhotoRemove = $("btn-admin-photo-remove");
       if (adminPhotoRemove) adminPhotoRemove.addEventListener("click", function () {
         adminPhotoDataUrl = null;
+        adminPhotoRemoved = true;
         if (adminPhotoInput) adminPhotoInput.value = "";
-        var pv = $("admin-photo-preview");
-        if (pv) { pv.hidden = true; pv.removeAttribute("src"); }
-        adminPhotoRemove.hidden = true;
+        refreshAdminPhotoPreview();
         updateAdminPreview();
       });
       bindSeg("admin-align-seg");
