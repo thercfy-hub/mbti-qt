@@ -4198,6 +4198,7 @@
             authorUid: FBUser.uid
           }).then(function () {
             igFeedCache = null;
+            if (photoUrl) adminLatestPhotoUrl = photoUrl;
             resetAdminForm();
             setStatus("피드에 올렸어요.");
             toast("피드에 올렸어요.");
@@ -4211,7 +4212,25 @@
             toast("올리기에 실패했어요.");
           }).then(function () { btn.disabled = false; });
         }
-        saveDoc(adminPhotoDataUrl || (adminPhotoRemoved ? "" : adminLatestPhotoUrl) || "");
+        if (adminPhotoDataUrl) {
+          saveDoc(adminPhotoDataUrl);
+        } else if (adminPhotoRemoved) {
+          saveDoc("");
+        } else {
+          /* 목록 불러오기가 끝나기 전에 올리거나, 그사이 새 글이 올라왔으면
+             미리 들고 있던 최근 사진이 옛것일 수 있어요. 올리는 순간에
+             가장 최근 글 사진을 다시 확인해서 써요. */
+          f.db.collection("feedPosts").orderBy("createdAt", "desc").limit(50).get().then(function (snap) {
+            var latest = "";
+            for (var li = 0; li < snap.docs.length; li++) {
+              var lp = feedPostSettings(snap.docs[li].data() || {}).photoUrl;
+              if (lp) { latest = lp; break; }
+            }
+            saveDoc(latest || adminLatestPhotoUrl || "");
+          }).catch(function () {
+            saveDoc(adminLatestPhotoUrl || "");
+          });
+        }
       }
       function startEditPost(id) {
         var list = $("admin-post-list");
